@@ -30,14 +30,34 @@ function errorLines(res: ApiResponse): string[] {
 /** The 403 hint; it names the scope itself, so analytics.ts leaves it out when looking for a scope failure in the API's own words. */
 export const FORBIDDEN_HINT = 'No permission, a quota is used up, or the OAuth scope is insufficient.';
 
+interface PaidFeature {
+  key?: unknown;
+  name?: unknown;
+  lowest_plan?: { name?: unknown };
+}
+
+function paidFeatureHint(body: Record<string, unknown>): string {
+  const features = Array.isArray(body.paid_features) ? (body.paid_features as PaidFeature[]) : [];
+  if (features.length > 0 && features.every((feature) => feature.key === 'api_v1_access')) {
+    return 'The current plan does not include API v1.';
+  }
+  const needs = features
+    .map((feature) => `${feature.name} (${feature.key}) from ${feature.lowest_plan?.name}`)
+    .join(', ');
+  const trial = body.triable === true ? ' or start the enterprise trial' : '';
+  return `Needs a higher plan: ${needs}. Upgrade${trial} first and then try again, or leave these out; the same request gets the same refusal.`;
+}
+
 function hint(status: number, res: ApiResponse): string {
+  const body = res.json as Record<string, unknown> | undefined;
+  if (body?.error === 'paid_feature_required') return paidFeatureHint(body);
   switch (status) {
     case 400:
       return 'Arguments or data failed validation: fix them as described above and retry.';
     case 401:
       return 'The credential is invalid or expired: re-authorize, or use another access token.';
     case 402:
-      return 'The current plan does not include API v1.';
+      return 'Refused for the plan or a balance, as described above; the same request gets the same refusal.';
     case 403:
       return FORBIDDEN_HINT;
     case 404:

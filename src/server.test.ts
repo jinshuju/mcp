@@ -337,6 +337,41 @@ test("tools/call: the body is sent under the overlay's key, and a 429 carries th
   await close();
 });
 
+test('tools/call: a plan refusal names each feature and the plan it needs, and says not to retry as is', async () => {
+  const paid = (status: number, keys: string[]) =>
+    new Response(
+      JSON.stringify({
+        error: 'paid_feature_required',
+        error_description: 'The current plan does not include it.',
+        paid_features: keys.map((key) => ({
+          key,
+          name: key === 'gen_code' ? '确认码' : 'API',
+          lowest_plan: { code: 'pro', name: '专业版' }
+        })),
+        recommended_plan: { code: 'pro', name: '专业版' },
+        triable: true,
+        caller_can_purchase: true
+      }),
+      { status, headers: { 'Content-Type': 'application/json' } }
+    );
+  const answers = [paid(402, ['gen_code']), paid(400, ['gen_code']), paid(402, ['api_v1_access'])];
+  const { client, close } = await connect(fakeApi(() => answers.shift()!).fetchImpl);
+  const texts: string[] = [];
+  for (let i = 0; i < 3; i++) {
+    const result = await client.callTool({ name: 'get_form', arguments: { form_token: 'AbCdEf' } });
+    texts.push((result.content[0] as { text: string }).text);
+  }
+  for (const text of texts.slice(0, 2)) {
+    assert.match(
+      text,
+      /Needs a higher plan: 确认码 \(gen_code\) from 专业版\. Upgrade or start the enterprise trial first/
+    );
+    assert.doesNotMatch(text, /does not include API v1|fix them as described above and retry/);
+  }
+  assert.match(texts[2], /The current plan does not include API v1\.$/);
+  await close();
+});
+
 test('tools/call: an oversized result is truncated with a hint to page', async () => {
   const big = { data: Array.from({ length: 500 }, (_, i) => ({ i, text: 'x'.repeat(50) })) };
   const { fetchImpl } = fakeApi(() => new Response(JSON.stringify(big)));
