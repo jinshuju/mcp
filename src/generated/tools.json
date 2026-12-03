@@ -452,7 +452,7 @@
  {
   "operationId": "updateForm",
   "summary": "Edit a form",
-  "description": "Edit a form\nEdits a form partially; also accepts `PUT`. The request body must contain at least one of `name` / `description` / `fields` / `setting` / `field_rules` / `redirect_rules` / `layout`, otherwise returns 400.\n- `fields` is changed incrementally through four kinds of operation, `add` / `remove` / `update` / `update_choices`; fields, choices and api_codes not mentioned are all kept;\n  `update[].type` changes a field's type in place, and a change that clears entry data must carry `confirm_data_loss: true`;\n  exam questions and customized fields (Department / Grade) cannot change type in place — remove the field and add a new one instead.\n- `field_rules` does `add` / `remove` / `update` on rules located by the `index` that `GET /forms/{form_token}/field_rules` returns; `redirect_rules` does the same with `GET /forms/{form_token}/redirect_rules`, and adding or changing one needs a plan with the `field_redirect_rules` feature.\n- `setting`, as on create, accepts only whitelisted keys.\nReturns the full updated form structure.\nReturns schema \"Form\" (see get_schema).\nBefore removing a field or choice, check_field_data tells whether it already has entries; removal cannot be undone. To change only field rules, use edit_field_rules.",
+  "description": "Edit a form\nEdits a form partially; also accepts `PUT`. The request body must contain at least one of `name` / `description` / `fields` / `setting` / `field_rules` / `redirect_rules` / `layout`, otherwise returns 400.\n- `fields` is changed incrementally through four kinds of operation, `add` / `remove` / `update` / `update_choices`; fields, choices and api_codes not mentioned are all kept;\n  `update[].type` changes a field's type in place, and a change that clears entry data must carry `confirm_data_loss: true`;\n  exam questions and customized fields (Department / Grade) cannot change type in place — remove the field and add a new one instead.\n- `field_rules` does `add` / `remove` / `update` on rules located by the `index` that `GET /forms/{form_token}/field_rules` returns, every index in one request referring to the list before it; once a rule is removed, or broken by a field or choice edit, the later indexes shift down, so read the list again before the next update or removal. `redirect_rules` does the same with `GET /forms/{form_token}/redirect_rules`, and adding or changing one needs a plan with the `field_redirect_rules` feature.\n- `setting`, as on create, accepts only whitelisted keys.\nReturns the full updated form structure.\nReturns schema \"Form\" (see get_schema).\nBefore removing a field or choice, check_field_data tells whether it already has entries; removal cannot be undone. To change only field rules, use edit_field_rules.",
   "tag": "Forms",
   "method": "patch",
   "path": "/forms/{form_token}",
@@ -908,7 +908,7 @@
     },
     "field_rules": {
      "type": "object",
-     "description": "Incremental field display rule operations; `remove` / `update` target a rule by the 0-based `index` that `GET /forms/{form_token}/field_rules` returns; the same index cannot be both removed and updated. `add` returns 400 on an exam or evaluation with random questions on",
+     "description": "Incremental field display rule operations; `remove` / `update` target a rule by the 0-based `index` that `GET /forms/{form_token}/field_rules` returns, every index in one request refers to the list before it, and `add` appends at the end; the same index cannot be both removed and updated. `add` returns 400 on an exam or evaluation with random questions on",
      "properties": {
       "add": {
        "type": "array",
@@ -924,7 +924,7 @@
           "items": {
            "type": "string"
           },
-          "description": "api_codes of the affected fields; may be omitted when `targets_display_mode=abort`"
+          "description": "api_codes of the affected fields; empty or omitted when `targets_display_mode=abort`"
          },
          "targets_display_mode": {
           "type": "string",
@@ -947,13 +947,12 @@
           "items": {
            "type": "object",
            "required": [
-            "trigger",
-            "value"
+            "trigger"
            ],
            "properties": {
             "trigger": {
              "type": "string",
-             "description": "api_code of the trigger field"
+             "description": "api_code of the trigger field. An associated or display field of a form association is named `<association api_code>_associated_<its api_code in the associated form>`, e.g. `field_1_associated_field_2`; it can be a trigger when a field of its type can, and takes the comparators and choices of that field in the associated form. The form association itself cannot be a trigger"
             },
             "comparator": {
              "type": "string",
@@ -971,7 +970,7 @@
                "number"
               ]
              },
-             "description": "Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
+             "description": "Required. Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
             },
             "parent_choices": {
              "type": "array",
@@ -1008,7 +1007,7 @@
           "items": {
            "type": "string"
           },
-          "description": "api_codes of the affected fields; may be omitted when `targets_display_mode=abort`"
+          "description": "api_codes of the affected fields; empty or omitted when `targets_display_mode=abort`"
          },
          "targets_display_mode": {
           "type": "string",
@@ -1031,13 +1030,12 @@
           "items": {
            "type": "object",
            "required": [
-            "trigger",
-            "value"
+            "trigger"
            ],
            "properties": {
             "trigger": {
              "type": "string",
-             "description": "api_code of the trigger field"
+             "description": "api_code of the trigger field. An associated or display field of a form association is named `<association api_code>_associated_<its api_code in the associated form>`, e.g. `field_1_associated_field_2`; it can be a trigger when a field of its type can, and takes the comparators and choices of that field in the associated form. The form association itself cannot be a trigger"
             },
             "comparator": {
              "type": "string",
@@ -1055,7 +1053,7 @@
                "number"
               ]
              },
-             "description": "Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
+             "description": "Required. Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
             },
             "parent_choices": {
              "type": "array",
@@ -1077,7 +1075,7 @@
     },
     "redirect_rules": {
      "type": "object",
-     "description": "Incremental redirect rule operations; `remove` / `update` target a rule by the 0-based `index` that `GET /forms/{form_token}/redirect_rules` returns; the same index cannot be both removed and updated. `add` / `update` need a plan with the `field_redirect_rules` feature; `add` returns 400 on an exam or evaluation with random questions on",
+     "description": "Incremental redirect rule operations; `remove` / `update` target a rule by the 0-based `index` that `GET /forms/{form_token}/redirect_rules` returns, every index in one request refers to the list before it, and `add` appends at the end; the same index cannot be both removed and updated. `add` / `update` need a plan with the `field_redirect_rules` feature; `add` returns 400 on an exam or evaluation with random questions on",
      "properties": {
       "add": {
        "type": "array",
@@ -1105,13 +1103,12 @@
           "items": {
            "type": "object",
            "required": [
-            "trigger",
-            "value"
+            "trigger"
            ],
            "properties": {
             "trigger": {
              "type": "string",
-             "description": "api_code of the trigger field"
+             "description": "api_code of the trigger field. An associated or display field of a form association is named `<association api_code>_associated_<its api_code in the associated form>`, e.g. `field_1_associated_field_2`; it can be a trigger when a field of its type can, and takes the comparators and choices of that field in the associated form. The form association itself cannot be a trigger"
             },
             "comparator": {
              "type": "string",
@@ -1129,7 +1126,7 @@
                "number"
               ]
              },
-             "description": "Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
+             "description": "Required. Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
             },
             "parent_choices": {
              "type": "array",
@@ -1178,13 +1175,12 @@
           "items": {
            "type": "object",
            "required": [
-            "trigger",
-            "value"
+            "trigger"
            ],
            "properties": {
             "trigger": {
              "type": "string",
-             "description": "api_code of the trigger field"
+             "description": "api_code of the trigger field. An associated or display field of a form association is named `<association api_code>_associated_<its api_code in the associated form>`, e.g. `field_1_associated_field_2`; it can be a trigger when a field of its type can, and takes the comparators and choices of that field in the associated form. The form association itself cannot be a trigger"
             },
             "comparator": {
              "type": "string",
@@ -1202,7 +1198,7 @@
                "number"
               ]
              },
-             "description": "Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
+             "description": "Required. Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
             },
             "parent_choices": {
              "type": "array",
@@ -1517,7 +1513,7 @@
  {
   "operationId": "listFieldRules",
   "summary": "Show a form's field display rules",
-  "description": "Show a form's field display rules\nReturns the form's effective field display rules (logic jumps). `index` is the 0-based position; field_rules updates and removals in PATCH /forms/{form_token} locate rules by this index.",
+  "description": "Show a form's field display rules\nReturns the form's effective field display rules (logic jumps). `index` is the 0-based position; field_rules updates and removals in PATCH /forms/{form_token} locate rules by this index. Removing a rule, or a field or choice edit that breaks one (such as removing its trigger field or the choice its condition names), drops it from this list and shifts the later indexes down: read the list again before the next update or removal.",
   "tag": "Forms",
   "method": "get",
   "path": "/forms/{form_token}/field_rules",
@@ -1766,7 +1762,7 @@
  {
   "operationId": "updateFormTheme",
   "summary": "Update a form's theme",
-  "description": "Update a form's theme\nPartially updates the form's theme: colors, background, header image, typography, form container and submit button.",
+  "description": "Update a form's theme\nPartially updates the form's theme: colors, background, header image, typography, form container and submit button.\nTo hide the header, send `{\"header\": {\"type\": \"none\"}}`; its image and carousel are kept. To remove the header image as well, add `\"header_image_attachment_id\": \"\"` to that header.",
   "tag": "Form Settings",
   "method": "patch",
   "path": "/forms/{form_token}/theme",
@@ -2078,7 +2074,7 @@
     "include_labels": {
      "type": "boolean",
      "default": false,
-     "description": "When true, each form field value in an entry becomes `{\"label\": \"<field label>\", \"value\": <original value>}`, saving a second read of the form structure.\nSystem keys (such as `serial_number`, `creator_id`, `token`) and the exam / evaluation `<api_code>_extra_value` stay as they are. Defaults to false.\n"
+     "description": "When true, each form field value in an entry becomes `{\"label\": \"<field label>\", \"value\": <original value>}`, saving a second read of the form structure.\nSystem keys (such as `serial_number`, `creator_id`, `token`) and the keys beside a value (the exam / evaluation `<api_code>_extra_value`; under 2026-11-12 also `<api_code>_other` and the like) stay as they are. Defaults to false.\n"
     },
     "limit": {
      "type": "integer",
@@ -2198,7 +2194,7 @@
     "include_labels": {
      "type": "boolean",
      "default": false,
-     "description": "When true, each form field value in an entry becomes `{\"label\": \"<field label>\", \"value\": <original value>}`, saving a second read of the form structure.\nSystem keys (such as `serial_number`, `creator_id`, `token`) and the exam / evaluation `<api_code>_extra_value` stay as they are. Defaults to false.\n"
+     "description": "When true, each form field value in an entry becomes `{\"label\": \"<field label>\", \"value\": <original value>}`, saving a second read of the form structure.\nSystem keys (such as `serial_number`, `creator_id`, `token`) and the keys beside a value (the exam / evaluation `<api_code>_extra_value`; under 2026-11-12 also `<api_code>_other` and the like) stay as they are. Defaults to false.\n"
     }
    },
    "additionalProperties": false,
@@ -2253,7 +2249,7 @@
     },
     "entry": {
      "type": "object",
-     "description": "Field values for writing an entry, keyed by field api_code or api_code_alias. Unknown keys and non-writable fields (signature, formula) are ignored.\nChoice fields take the choice api_code or the choice label; see the table below for cascading drop-downs and choice extra text. Number fields accept a number or a numeric string.\nA value in another shape than the table gives (an object where text goes, an hour past 23, a cascade level not under the one above) is refused, not dropped.\n\n| Field | How to write |\n|---|---|\n| Single-line / multi-line text, name, mobile, email, phone, website, ID card | String |\n| Single choice, drop-down | `\"choice api_code\"` or `\"choice label\"`; extra text via `\"<api_code>_extended_text\": {\"<choice>\": \"extra text\"}`, \"Other\" text via `\"<api_code>_other\": \"...\"` |\n| Multiple choice | Array, items as above; a single choice may be sent alone |\n| Image single choice / image multiple choice | Choice api_code (string / array) |\n| Cascading drop-down | `{\"level_1\": \"...\", \"level_2\": \"...\"}` (api_code or label) |\n| Number, rating, NPS | Number |\n| Yes/No | Boolean |\n| Date | `\"2012-12-25\"` or `\"2012-12-25 12:13:15\"` (Beijing time, UTC+8) |\n| Time | `{\"hour\": \"12\", \"minute\": \"15\"}`, or `\"12:15\"` / `\"12:15:30\"` as it is read back |\n| Address | `{\"province\",\"city\",\"district\",\"street\"}` |\n| Geolocation | `{\"longitude\",\"latitude\",\"address\"}` |\n| File upload (multiple allowed) | Array; each item is one of: the id of an uploaded attachment; the download URL of an attachment already on this form (to keep it); `{\"base64\": \"...\", \"file_name\": \"a.png\", \"content_type\": \"image/png\"}` (≤ 5MB; `base64` may also be a data URI) |\n| Goods | `[{\"value\": \"goods item api_code\", \"number\": 2, \"specification\": {\"spec dimension\": \"option\"}?}]` |\n| Matrix fill-in / matrix scale | `{\"<statement api_code>\": {\"<column api_code>\": value}}` |\n| Matrix single choice | `{\"<statement api_code>\": \"choice api_code\"}` |\n| Table | `[{\"<column api_code>\": value}, ...]`; attachment columns are written like file upload |\n| Inline blanks | `{\"<sub-field api_code>\": \"...\"}` |\n| Ranking | Ordered array `[\"choice api_code\", ...]` |\n| Form association | token / id of the associated entry, or a display value matched by the association key (an array for multiple association keys) |\n| Reservation | `[{\"api_code\": \"item\", \"scheduled_at\": \"2021-04-26\", \"end_at\"?: \"...\", \"number\": 1}]` |\n| Color mark | `\"color_mark\": \"color_1\"`: a color's api_code or its zh-CN name: `color_1` (`浅黄色`), `color_2` (`浅绿色`), `color_3` (`浅粉色`), `color_4` (`浅米色`), `color_5` (`浅紫色`), `color_6` (`深黄色`), `color_7` (`深绿色`), `color_8` (`深粉色`), `color_9` (`深米色`), `color_10` (`深紫色`); `null` or `\"\"` leaves the entry without a mark; any other value is refused (400, or that row's error in a batch) |\n| Mobile number taking international numbers | A mainland China number alone; a number of another country or region also needs `\"<api_code>_intl_mobile_no_country_id\"` (such as `\"US\"`) and `\"<api_code>_intl_mobile_no_country_code\"` (such as `\"1\"`) |\n",
+     "description": "Field values for writing an entry, keyed by field api_code or api_code_alias. Unknown keys and non-writable fields (signature, formula; on update also audio) are ignored.\nChoice fields take the choice api_code or the choice label; see the table below for cascading drop-downs and choice extra text. Number fields accept a number or a numeric string.\nAn update takes back a value as an entry read returns it (`EntryData`).\nA value in another shape than the table gives (an object where text goes, an hour past 23, a cascade level not under the one above) is refused, not dropped.\n\n| Field | How to write |\n|---|---|\n| Single-line / multi-line text, name, mobile, email, phone, website, ID card | String |\n| Single choice, drop-down | `\"choice api_code\"` or `\"choice label\"`; extra text via `\"<api_code>_extended_text\": {\"<choice>\": \"extra text\"}`, \"Other\" text via `\"<api_code>_other\": \"...\"` |\n| Multiple choice | Array, items as above; a single choice may be sent alone |\n| Image single choice / image multiple choice | Choice api_code or label (string / array) |\n| Cascading drop-down | `{\"level_1\": \"...\", \"level_2\": \"...\"}` (api_code or label) |\n| Number, rating, NPS | Number |\n| Yes/No | Boolean |\n| Date | `\"2012-12-25\"` or `\"2012-12-25 12:13:15\"` (Beijing time, UTC+8) |\n| Time | `{\"hour\": \"12\", \"minute\": \"15\"}`, or `\"12:15\"` / `\"12:15:30\"` as it is read back |\n| Address | `{\"province\",\"city\",\"district\",\"street\"}` |\n| Geolocation | `{\"longitude\",\"latitude\",\"address\"}` |\n| File upload (multiple allowed) | Array; each item is one of: the id of an uploaded attachment; the download URL of an attachment already on this form (to keep it); `{\"base64\": \"...\", \"file_name\": \"a.png\", \"content_type\": \"image/png\"}` (≤ 5MB; `base64` may also be a data URI) |\n| Goods | `[{\"value\": \"goods item api_code\", \"number\": 2, \"specification\": {\"spec dimension\": \"option\"}?}]`, or the items as read back (by `name`, with `spec`) |\n| Matrix fill-in / matrix scale | `{\"<statement api_code>\": {\"<column api_code>\": value}}`, or `[{\"statement\", \"dimensions\"}]` as read back (by statement and column label) |\n| Matrix single choice | `{\"<statement api_code>\": \"choice api_code or label\"}`, or `[{\"statement\", \"choice\"}]` as read back |\n| Table | `[{\"<column api_code or label>\": value}, ...]`; attachment columns are written like file upload |\n| Inline blanks | `{\"<sub-field api_code>\": \"...\"}` |\n| Ranking | Ordered array `[\"choice api_code or label\", ...]`, or `[{\"rank\", \"choice\"}]` as read back |\n| Form association | token / id of the associated entry, or a display value matched by the association key (an array for multiple association keys); a value naming no entry is refused |\n| Reservation | `[{\"api_code\": \"item\", \"scheduled_at\": \"2021-04-26\", \"end_at\"?: \"...\", \"number\": 1}]` |\n| Color mark | `\"color_mark\": \"color_1\"`: a color's api_code or its zh-CN name: `color_1` (`浅黄色`), `color_2` (`浅绿色`), `color_3` (`浅粉色`), `color_4` (`浅米色`), `color_5` (`浅紫色`), `color_6` (`深黄色`), `color_7` (`深绿色`), `color_8` (`深粉色`), `color_9` (`深米色`), `color_10` (`深紫色`); `null` or `\"\"` leaves the entry without a mark; any other value is refused (400, or that row's error in a batch) |\n| Mobile number taking international numbers | A mainland China number alone; a number of another country or region also needs `\"<api_code>_intl_mobile_no_country_id\"` (such as `\"US\"`) and `\"<api_code>_intl_mobile_no_country_code\"` (such as `\"1\"`) |\n",
      "additionalProperties": true,
      "examples": [
       {
@@ -2338,7 +2334,7 @@
     },
     "entry": {
      "type": "object",
-     "description": "Field values for writing an entry, keyed by field api_code or api_code_alias. Unknown keys and non-writable fields (signature, formula) are ignored.\nChoice fields take the choice api_code or the choice label; see the table below for cascading drop-downs and choice extra text. Number fields accept a number or a numeric string.\nA value in another shape than the table gives (an object where text goes, an hour past 23, a cascade level not under the one above) is refused, not dropped.\n\n| Field | How to write |\n|---|---|\n| Single-line / multi-line text, name, mobile, email, phone, website, ID card | String |\n| Single choice, drop-down | `\"choice api_code\"` or `\"choice label\"`; extra text via `\"<api_code>_extended_text\": {\"<choice>\": \"extra text\"}`, \"Other\" text via `\"<api_code>_other\": \"...\"` |\n| Multiple choice | Array, items as above; a single choice may be sent alone |\n| Image single choice / image multiple choice | Choice api_code (string / array) |\n| Cascading drop-down | `{\"level_1\": \"...\", \"level_2\": \"...\"}` (api_code or label) |\n| Number, rating, NPS | Number |\n| Yes/No | Boolean |\n| Date | `\"2012-12-25\"` or `\"2012-12-25 12:13:15\"` (Beijing time, UTC+8) |\n| Time | `{\"hour\": \"12\", \"minute\": \"15\"}`, or `\"12:15\"` / `\"12:15:30\"` as it is read back |\n| Address | `{\"province\",\"city\",\"district\",\"street\"}` |\n| Geolocation | `{\"longitude\",\"latitude\",\"address\"}` |\n| File upload (multiple allowed) | Array; each item is one of: the id of an uploaded attachment; the download URL of an attachment already on this form (to keep it); `{\"base64\": \"...\", \"file_name\": \"a.png\", \"content_type\": \"image/png\"}` (≤ 5MB; `base64` may also be a data URI) |\n| Goods | `[{\"value\": \"goods item api_code\", \"number\": 2, \"specification\": {\"spec dimension\": \"option\"}?}]` |\n| Matrix fill-in / matrix scale | `{\"<statement api_code>\": {\"<column api_code>\": value}}` |\n| Matrix single choice | `{\"<statement api_code>\": \"choice api_code\"}` |\n| Table | `[{\"<column api_code>\": value}, ...]`; attachment columns are written like file upload |\n| Inline blanks | `{\"<sub-field api_code>\": \"...\"}` |\n| Ranking | Ordered array `[\"choice api_code\", ...]` |\n| Form association | token / id of the associated entry, or a display value matched by the association key (an array for multiple association keys) |\n| Reservation | `[{\"api_code\": \"item\", \"scheduled_at\": \"2021-04-26\", \"end_at\"?: \"...\", \"number\": 1}]` |\n| Color mark | `\"color_mark\": \"color_1\"`: a color's api_code or its zh-CN name: `color_1` (`浅黄色`), `color_2` (`浅绿色`), `color_3` (`浅粉色`), `color_4` (`浅米色`), `color_5` (`浅紫色`), `color_6` (`深黄色`), `color_7` (`深绿色`), `color_8` (`深粉色`), `color_9` (`深米色`), `color_10` (`深紫色`); `null` or `\"\"` leaves the entry without a mark; any other value is refused (400, or that row's error in a batch) |\n| Mobile number taking international numbers | A mainland China number alone; a number of another country or region also needs `\"<api_code>_intl_mobile_no_country_id\"` (such as `\"US\"`) and `\"<api_code>_intl_mobile_no_country_code\"` (such as `\"1\"`) |\n",
+     "description": "Field values for writing an entry, keyed by field api_code or api_code_alias. Unknown keys and non-writable fields (signature, formula; on update also audio) are ignored.\nChoice fields take the choice api_code or the choice label; see the table below for cascading drop-downs and choice extra text. Number fields accept a number or a numeric string.\nAn update takes back a value as an entry read returns it (`EntryData`).\nA value in another shape than the table gives (an object where text goes, an hour past 23, a cascade level not under the one above) is refused, not dropped.\n\n| Field | How to write |\n|---|---|\n| Single-line / multi-line text, name, mobile, email, phone, website, ID card | String |\n| Single choice, drop-down | `\"choice api_code\"` or `\"choice label\"`; extra text via `\"<api_code>_extended_text\": {\"<choice>\": \"extra text\"}`, \"Other\" text via `\"<api_code>_other\": \"...\"` |\n| Multiple choice | Array, items as above; a single choice may be sent alone |\n| Image single choice / image multiple choice | Choice api_code or label (string / array) |\n| Cascading drop-down | `{\"level_1\": \"...\", \"level_2\": \"...\"}` (api_code or label) |\n| Number, rating, NPS | Number |\n| Yes/No | Boolean |\n| Date | `\"2012-12-25\"` or `\"2012-12-25 12:13:15\"` (Beijing time, UTC+8) |\n| Time | `{\"hour\": \"12\", \"minute\": \"15\"}`, or `\"12:15\"` / `\"12:15:30\"` as it is read back |\n| Address | `{\"province\",\"city\",\"district\",\"street\"}` |\n| Geolocation | `{\"longitude\",\"latitude\",\"address\"}` |\n| File upload (multiple allowed) | Array; each item is one of: the id of an uploaded attachment; the download URL of an attachment already on this form (to keep it); `{\"base64\": \"...\", \"file_name\": \"a.png\", \"content_type\": \"image/png\"}` (≤ 5MB; `base64` may also be a data URI) |\n| Goods | `[{\"value\": \"goods item api_code\", \"number\": 2, \"specification\": {\"spec dimension\": \"option\"}?}]`, or the items as read back (by `name`, with `spec`) |\n| Matrix fill-in / matrix scale | `{\"<statement api_code>\": {\"<column api_code>\": value}}`, or `[{\"statement\", \"dimensions\"}]` as read back (by statement and column label) |\n| Matrix single choice | `{\"<statement api_code>\": \"choice api_code or label\"}`, or `[{\"statement\", \"choice\"}]` as read back |\n| Table | `[{\"<column api_code or label>\": value}, ...]`; attachment columns are written like file upload |\n| Inline blanks | `{\"<sub-field api_code>\": \"...\"}` |\n| Ranking | Ordered array `[\"choice api_code or label\", ...]`, or `[{\"rank\", \"choice\"}]` as read back |\n| Form association | token / id of the associated entry, or a display value matched by the association key (an array for multiple association keys); a value naming no entry is refused |\n| Reservation | `[{\"api_code\": \"item\", \"scheduled_at\": \"2021-04-26\", \"end_at\"?: \"...\", \"number\": 1}]` |\n| Color mark | `\"color_mark\": \"color_1\"`: a color's api_code or its zh-CN name: `color_1` (`浅黄色`), `color_2` (`浅绿色`), `color_3` (`浅粉色`), `color_4` (`浅米色`), `color_5` (`浅紫色`), `color_6` (`深黄色`), `color_7` (`深绿色`), `color_8` (`深粉色`), `color_9` (`深米色`), `color_10` (`深紫色`); `null` or `\"\"` leaves the entry without a mark; any other value is refused (400, or that row's error in a batch) |\n| Mobile number taking international numbers | A mainland China number alone; a number of another country or region also needs `\"<api_code>_intl_mobile_no_country_id\"` (such as `\"US\"`) and `\"<api_code>_intl_mobile_no_country_code\"` (such as `\"1\"`) |\n",
      "additionalProperties": true,
      "examples": [
       {
@@ -2482,7 +2478,7 @@
      "maxItems": 200,
      "items": {
       "type": "object",
-      "description": "Field values for writing an entry, keyed by field api_code or api_code_alias. Unknown keys and non-writable fields (signature, formula) are ignored.\nChoice fields take the choice api_code or the choice label; see the table below for cascading drop-downs and choice extra text. Number fields accept a number or a numeric string.\nA value in another shape than the table gives (an object where text goes, an hour past 23, a cascade level not under the one above) is refused, not dropped.\n\n| Field | How to write |\n|---|---|\n| Single-line / multi-line text, name, mobile, email, phone, website, ID card | String |\n| Single choice, drop-down | `\"choice api_code\"` or `\"choice label\"`; extra text via `\"<api_code>_extended_text\": {\"<choice>\": \"extra text\"}`, \"Other\" text via `\"<api_code>_other\": \"...\"` |\n| Multiple choice | Array, items as above; a single choice may be sent alone |\n| Image single choice / image multiple choice | Choice api_code (string / array) |\n| Cascading drop-down | `{\"level_1\": \"...\", \"level_2\": \"...\"}` (api_code or label) |\n| Number, rating, NPS | Number |\n| Yes/No | Boolean |\n| Date | `\"2012-12-25\"` or `\"2012-12-25 12:13:15\"` (Beijing time, UTC+8) |\n| Time | `{\"hour\": \"12\", \"minute\": \"15\"}`, or `\"12:15\"` / `\"12:15:30\"` as it is read back |\n| Address | `{\"province\",\"city\",\"district\",\"street\"}` |\n| Geolocation | `{\"longitude\",\"latitude\",\"address\"}` |\n| File upload (multiple allowed) | Array; each item is one of: the id of an uploaded attachment; the download URL of an attachment already on this form (to keep it); `{\"base64\": \"...\", \"file_name\": \"a.png\", \"content_type\": \"image/png\"}` (≤ 5MB; `base64` may also be a data URI) |\n| Goods | `[{\"value\": \"goods item api_code\", \"number\": 2, \"specification\": {\"spec dimension\": \"option\"}?}]` |\n| Matrix fill-in / matrix scale | `{\"<statement api_code>\": {\"<column api_code>\": value}}` |\n| Matrix single choice | `{\"<statement api_code>\": \"choice api_code\"}` |\n| Table | `[{\"<column api_code>\": value}, ...]`; attachment columns are written like file upload |\n| Inline blanks | `{\"<sub-field api_code>\": \"...\"}` |\n| Ranking | Ordered array `[\"choice api_code\", ...]` |\n| Form association | token / id of the associated entry, or a display value matched by the association key (an array for multiple association keys) |\n| Reservation | `[{\"api_code\": \"item\", \"scheduled_at\": \"2021-04-26\", \"end_at\"?: \"...\", \"number\": 1}]` |\n| Color mark | `\"color_mark\": \"color_1\"`: a color's api_code or its zh-CN name: `color_1` (`浅黄色`), `color_2` (`浅绿色`), `color_3` (`浅粉色`), `color_4` (`浅米色`), `color_5` (`浅紫色`), `color_6` (`深黄色`), `color_7` (`深绿色`), `color_8` (`深粉色`), `color_9` (`深米色`), `color_10` (`深紫色`); `null` or `\"\"` leaves the entry without a mark; any other value is refused (400, or that row's error in a batch) |\n| Mobile number taking international numbers | A mainland China number alone; a number of another country or region also needs `\"<api_code>_intl_mobile_no_country_id\"` (such as `\"US\"`) and `\"<api_code>_intl_mobile_no_country_code\"` (such as `\"1\"`) |\n",
+      "description": "Field values for writing an entry, keyed by field api_code or api_code_alias. Unknown keys and non-writable fields (signature, formula; on update also audio) are ignored.\nChoice fields take the choice api_code or the choice label; see the table below for cascading drop-downs and choice extra text. Number fields accept a number or a numeric string.\nAn update takes back a value as an entry read returns it (`EntryData`).\nA value in another shape than the table gives (an object where text goes, an hour past 23, a cascade level not under the one above) is refused, not dropped.\n\n| Field | How to write |\n|---|---|\n| Single-line / multi-line text, name, mobile, email, phone, website, ID card | String |\n| Single choice, drop-down | `\"choice api_code\"` or `\"choice label\"`; extra text via `\"<api_code>_extended_text\": {\"<choice>\": \"extra text\"}`, \"Other\" text via `\"<api_code>_other\": \"...\"` |\n| Multiple choice | Array, items as above; a single choice may be sent alone |\n| Image single choice / image multiple choice | Choice api_code or label (string / array) |\n| Cascading drop-down | `{\"level_1\": \"...\", \"level_2\": \"...\"}` (api_code or label) |\n| Number, rating, NPS | Number |\n| Yes/No | Boolean |\n| Date | `\"2012-12-25\"` or `\"2012-12-25 12:13:15\"` (Beijing time, UTC+8) |\n| Time | `{\"hour\": \"12\", \"minute\": \"15\"}`, or `\"12:15\"` / `\"12:15:30\"` as it is read back |\n| Address | `{\"province\",\"city\",\"district\",\"street\"}` |\n| Geolocation | `{\"longitude\",\"latitude\",\"address\"}` |\n| File upload (multiple allowed) | Array; each item is one of: the id of an uploaded attachment; the download URL of an attachment already on this form (to keep it); `{\"base64\": \"...\", \"file_name\": \"a.png\", \"content_type\": \"image/png\"}` (≤ 5MB; `base64` may also be a data URI) |\n| Goods | `[{\"value\": \"goods item api_code\", \"number\": 2, \"specification\": {\"spec dimension\": \"option\"}?}]`, or the items as read back (by `name`, with `spec`) |\n| Matrix fill-in / matrix scale | `{\"<statement api_code>\": {\"<column api_code>\": value}}`, or `[{\"statement\", \"dimensions\"}]` as read back (by statement and column label) |\n| Matrix single choice | `{\"<statement api_code>\": \"choice api_code or label\"}`, or `[{\"statement\", \"choice\"}]` as read back |\n| Table | `[{\"<column api_code or label>\": value}, ...]`; attachment columns are written like file upload |\n| Inline blanks | `{\"<sub-field api_code>\": \"...\"}` |\n| Ranking | Ordered array `[\"choice api_code or label\", ...]`, or `[{\"rank\", \"choice\"}]` as read back |\n| Form association | token / id of the associated entry, or a display value matched by the association key (an array for multiple association keys); a value naming no entry is refused |\n| Reservation | `[{\"api_code\": \"item\", \"scheduled_at\": \"2021-04-26\", \"end_at\"?: \"...\", \"number\": 1}]` |\n| Color mark | `\"color_mark\": \"color_1\"`: a color's api_code or its zh-CN name: `color_1` (`浅黄色`), `color_2` (`浅绿色`), `color_3` (`浅粉色`), `color_4` (`浅米色`), `color_5` (`浅紫色`), `color_6` (`深黄色`), `color_7` (`深绿色`), `color_8` (`深粉色`), `color_9` (`深米色`), `color_10` (`深紫色`); `null` or `\"\"` leaves the entry without a mark; any other value is refused (400, or that row's error in a batch) |\n| Mobile number taking international numbers | A mainland China number alone; a number of another country or region also needs `\"<api_code>_intl_mobile_no_country_id\"` (such as `\"US\"`) and `\"<api_code>_intl_mobile_no_country_code\"` (such as `\"1\"`) |\n",
       "additionalProperties": true,
       "examples": [
        {
@@ -2572,7 +2568,7 @@
        },
        "entry": {
         "type": "object",
-        "description": "Field values for writing an entry, keyed by field api_code or api_code_alias. Unknown keys and non-writable fields (signature, formula) are ignored.\nChoice fields take the choice api_code or the choice label; see the table below for cascading drop-downs and choice extra text. Number fields accept a number or a numeric string.\nA value in another shape than the table gives (an object where text goes, an hour past 23, a cascade level not under the one above) is refused, not dropped.\n\n| Field | How to write |\n|---|---|\n| Single-line / multi-line text, name, mobile, email, phone, website, ID card | String |\n| Single choice, drop-down | `\"choice api_code\"` or `\"choice label\"`; extra text via `\"<api_code>_extended_text\": {\"<choice>\": \"extra text\"}`, \"Other\" text via `\"<api_code>_other\": \"...\"` |\n| Multiple choice | Array, items as above; a single choice may be sent alone |\n| Image single choice / image multiple choice | Choice api_code (string / array) |\n| Cascading drop-down | `{\"level_1\": \"...\", \"level_2\": \"...\"}` (api_code or label) |\n| Number, rating, NPS | Number |\n| Yes/No | Boolean |\n| Date | `\"2012-12-25\"` or `\"2012-12-25 12:13:15\"` (Beijing time, UTC+8) |\n| Time | `{\"hour\": \"12\", \"minute\": \"15\"}`, or `\"12:15\"` / `\"12:15:30\"` as it is read back |\n| Address | `{\"province\",\"city\",\"district\",\"street\"}` |\n| Geolocation | `{\"longitude\",\"latitude\",\"address\"}` |\n| File upload (multiple allowed) | Array; each item is one of: the id of an uploaded attachment; the download URL of an attachment already on this form (to keep it); `{\"base64\": \"...\", \"file_name\": \"a.png\", \"content_type\": \"image/png\"}` (≤ 5MB; `base64` may also be a data URI) |\n| Goods | `[{\"value\": \"goods item api_code\", \"number\": 2, \"specification\": {\"spec dimension\": \"option\"}?}]` |\n| Matrix fill-in / matrix scale | `{\"<statement api_code>\": {\"<column api_code>\": value}}` |\n| Matrix single choice | `{\"<statement api_code>\": \"choice api_code\"}` |\n| Table | `[{\"<column api_code>\": value}, ...]`; attachment columns are written like file upload |\n| Inline blanks | `{\"<sub-field api_code>\": \"...\"}` |\n| Ranking | Ordered array `[\"choice api_code\", ...]` |\n| Form association | token / id of the associated entry, or a display value matched by the association key (an array for multiple association keys) |\n| Reservation | `[{\"api_code\": \"item\", \"scheduled_at\": \"2021-04-26\", \"end_at\"?: \"...\", \"number\": 1}]` |\n| Color mark | `\"color_mark\": \"color_1\"`: a color's api_code or its zh-CN name: `color_1` (`浅黄色`), `color_2` (`浅绿色`), `color_3` (`浅粉色`), `color_4` (`浅米色`), `color_5` (`浅紫色`), `color_6` (`深黄色`), `color_7` (`深绿色`), `color_8` (`深粉色`), `color_9` (`深米色`), `color_10` (`深紫色`); `null` or `\"\"` leaves the entry without a mark; any other value is refused (400, or that row's error in a batch) |\n| Mobile number taking international numbers | A mainland China number alone; a number of another country or region also needs `\"<api_code>_intl_mobile_no_country_id\"` (such as `\"US\"`) and `\"<api_code>_intl_mobile_no_country_code\"` (such as `\"1\"`) |\n",
+        "description": "Field values for writing an entry, keyed by field api_code or api_code_alias. Unknown keys and non-writable fields (signature, formula; on update also audio) are ignored.\nChoice fields take the choice api_code or the choice label; see the table below for cascading drop-downs and choice extra text. Number fields accept a number or a numeric string.\nAn update takes back a value as an entry read returns it (`EntryData`).\nA value in another shape than the table gives (an object where text goes, an hour past 23, a cascade level not under the one above) is refused, not dropped.\n\n| Field | How to write |\n|---|---|\n| Single-line / multi-line text, name, mobile, email, phone, website, ID card | String |\n| Single choice, drop-down | `\"choice api_code\"` or `\"choice label\"`; extra text via `\"<api_code>_extended_text\": {\"<choice>\": \"extra text\"}`, \"Other\" text via `\"<api_code>_other\": \"...\"` |\n| Multiple choice | Array, items as above; a single choice may be sent alone |\n| Image single choice / image multiple choice | Choice api_code or label (string / array) |\n| Cascading drop-down | `{\"level_1\": \"...\", \"level_2\": \"...\"}` (api_code or label) |\n| Number, rating, NPS | Number |\n| Yes/No | Boolean |\n| Date | `\"2012-12-25\"` or `\"2012-12-25 12:13:15\"` (Beijing time, UTC+8) |\n| Time | `{\"hour\": \"12\", \"minute\": \"15\"}`, or `\"12:15\"` / `\"12:15:30\"` as it is read back |\n| Address | `{\"province\",\"city\",\"district\",\"street\"}` |\n| Geolocation | `{\"longitude\",\"latitude\",\"address\"}` |\n| File upload (multiple allowed) | Array; each item is one of: the id of an uploaded attachment; the download URL of an attachment already on this form (to keep it); `{\"base64\": \"...\", \"file_name\": \"a.png\", \"content_type\": \"image/png\"}` (≤ 5MB; `base64` may also be a data URI) |\n| Goods | `[{\"value\": \"goods item api_code\", \"number\": 2, \"specification\": {\"spec dimension\": \"option\"}?}]`, or the items as read back (by `name`, with `spec`) |\n| Matrix fill-in / matrix scale | `{\"<statement api_code>\": {\"<column api_code>\": value}}`, or `[{\"statement\", \"dimensions\"}]` as read back (by statement and column label) |\n| Matrix single choice | `{\"<statement api_code>\": \"choice api_code or label\"}`, or `[{\"statement\", \"choice\"}]` as read back |\n| Table | `[{\"<column api_code or label>\": value}, ...]`; attachment columns are written like file upload |\n| Inline blanks | `{\"<sub-field api_code>\": \"...\"}` |\n| Ranking | Ordered array `[\"choice api_code or label\", ...]`, or `[{\"rank\", \"choice\"}]` as read back |\n| Form association | token / id of the associated entry, or a display value matched by the association key (an array for multiple association keys); a value naming no entry is refused |\n| Reservation | `[{\"api_code\": \"item\", \"scheduled_at\": \"2021-04-26\", \"end_at\"?: \"...\", \"number\": 1}]` |\n| Color mark | `\"color_mark\": \"color_1\"`: a color's api_code or its zh-CN name: `color_1` (`浅黄色`), `color_2` (`浅绿色`), `color_3` (`浅粉色`), `color_4` (`浅米色`), `color_5` (`浅紫色`), `color_6` (`深黄色`), `color_7` (`深绿色`), `color_8` (`深粉色`), `color_9` (`深米色`), `color_10` (`深紫色`); `null` or `\"\"` leaves the entry without a mark; any other value is refused (400, or that row's error in a batch) |\n| Mobile number taking international numbers | A mainland China number alone; a number of another country or region also needs `\"<api_code>_intl_mobile_no_country_id\"` (such as `\"US\"`) and `\"<api_code>_intl_mobile_no_country_code\"` (such as `\"1\"`) |\n",
         "additionalProperties": true,
         "examples": [
          {
@@ -3570,7 +3566,7 @@
     "include_labels": {
      "type": "boolean",
      "default": false,
-     "description": "When true, each form field value in an entry becomes `{\"label\": \"<field label>\", \"value\": <original value>}`, saving a second read of the form structure.\nSystem keys (such as `serial_number`, `creator_id`, `token`) and the exam / evaluation `<api_code>_extra_value` stay as they are. Defaults to false.\n"
+     "description": "When true, each form field value in an entry becomes `{\"label\": \"<field label>\", \"value\": <original value>}`, saving a second read of the form structure.\nSystem keys (such as `serial_number`, `creator_id`, `token`) and the keys beside a value (the exam / evaluation `<api_code>_extra_value`; under 2026-11-12 also `<api_code>_other` and the like) stay as they are. Defaults to false.\n"
     },
     "limit": {
      "type": "integer",
@@ -4528,7 +4524,7 @@
     "include_labels": {
      "type": "boolean",
      "default": false,
-     "description": "When true, each form field value in an entry becomes `{\"label\": \"<field label>\", \"value\": <original value>}`, saving a second read of the form structure.\nSystem keys (such as `serial_number`, `creator_id`, `token`) and the exam / evaluation `<api_code>_extra_value` stay as they are. Defaults to false.\n"
+     "description": "When true, each form field value in an entry becomes `{\"label\": \"<field label>\", \"value\": <original value>}`, saving a second read of the form structure.\nSystem keys (such as `serial_number`, `creator_id`, `token`) and the keys beside a value (the exam / evaluation `<api_code>_extra_value`; under 2026-11-12 also `<api_code>_other` and the like) stay as they are. Defaults to false.\n"
     }
    },
    "additionalProperties": false,
@@ -5431,7 +5427,7 @@
     },
     "field_rules": {
      "type": "object",
-     "description": "Incremental field display rule operations; `remove` / `update` target a rule by the 0-based `index` that `GET /forms/{form_token}/field_rules` returns; the same index cannot be both removed and updated. `add` returns 400 on an exam or evaluation with random questions on",
+     "description": "Incremental field display rule operations; `remove` / `update` target a rule by the 0-based `index` that `GET /forms/{form_token}/field_rules` returns, every index in one request refers to the list before it, and `add` appends at the end; the same index cannot be both removed and updated. `add` returns 400 on an exam or evaluation with random questions on",
      "properties": {
       "add": {
        "type": "array",
@@ -5447,7 +5443,7 @@
           "items": {
            "type": "string"
           },
-          "description": "api_codes of the affected fields; may be omitted when `targets_display_mode=abort`"
+          "description": "api_codes of the affected fields; empty or omitted when `targets_display_mode=abort`"
          },
          "targets_display_mode": {
           "type": "string",
@@ -5470,13 +5466,12 @@
           "items": {
            "type": "object",
            "required": [
-            "trigger",
-            "value"
+            "trigger"
            ],
            "properties": {
             "trigger": {
              "type": "string",
-             "description": "api_code of the trigger field"
+             "description": "api_code of the trigger field. An associated or display field of a form association is named `<association api_code>_associated_<its api_code in the associated form>`, e.g. `field_1_associated_field_2`; it can be a trigger when a field of its type can, and takes the comparators and choices of that field in the associated form. The form association itself cannot be a trigger"
             },
             "comparator": {
              "type": "string",
@@ -5494,7 +5489,7 @@
                "number"
               ]
              },
-             "description": "Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
+             "description": "Required. Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
             },
             "parent_choices": {
              "type": "array",
@@ -5531,7 +5526,7 @@
           "items": {
            "type": "string"
           },
-          "description": "api_codes of the affected fields; may be omitted when `targets_display_mode=abort`"
+          "description": "api_codes of the affected fields; empty or omitted when `targets_display_mode=abort`"
          },
          "targets_display_mode": {
           "type": "string",
@@ -5554,13 +5549,12 @@
           "items": {
            "type": "object",
            "required": [
-            "trigger",
-            "value"
+            "trigger"
            ],
            "properties": {
             "trigger": {
              "type": "string",
-             "description": "api_code of the trigger field"
+             "description": "api_code of the trigger field. An associated or display field of a form association is named `<association api_code>_associated_<its api_code in the associated form>`, e.g. `field_1_associated_field_2`; it can be a trigger when a field of its type can, and takes the comparators and choices of that field in the associated form. The form association itself cannot be a trigger"
             },
             "comparator": {
              "type": "string",
@@ -5578,7 +5572,7 @@
                "number"
               ]
              },
-             "description": "Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
+             "description": "Required. Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
             },
             "parent_choices": {
              "type": "array",
@@ -5600,7 +5594,7 @@
     },
     "redirect_rules": {
      "type": "object",
-     "description": "Incremental redirect rule operations; `remove` / `update` target a rule by the 0-based `index` that `GET /forms/{form_token}/redirect_rules` returns; the same index cannot be both removed and updated. `add` / `update` need a plan with the `field_redirect_rules` feature; `add` returns 400 on an exam or evaluation with random questions on",
+     "description": "Incremental redirect rule operations; `remove` / `update` target a rule by the 0-based `index` that `GET /forms/{form_token}/redirect_rules` returns, every index in one request refers to the list before it, and `add` appends at the end; the same index cannot be both removed and updated. `add` / `update` need a plan with the `field_redirect_rules` feature; `add` returns 400 on an exam or evaluation with random questions on",
      "properties": {
       "add": {
        "type": "array",
@@ -5628,13 +5622,12 @@
           "items": {
            "type": "object",
            "required": [
-            "trigger",
-            "value"
+            "trigger"
            ],
            "properties": {
             "trigger": {
              "type": "string",
-             "description": "api_code of the trigger field"
+             "description": "api_code of the trigger field. An associated or display field of a form association is named `<association api_code>_associated_<its api_code in the associated form>`, e.g. `field_1_associated_field_2`; it can be a trigger when a field of its type can, and takes the comparators and choices of that field in the associated form. The form association itself cannot be a trigger"
             },
             "comparator": {
              "type": "string",
@@ -5652,7 +5645,7 @@
                "number"
               ]
              },
-             "description": "Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
+             "description": "Required. Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
             },
             "parent_choices": {
              "type": "array",
@@ -5701,13 +5694,12 @@
           "items": {
            "type": "object",
            "required": [
-            "trigger",
-            "value"
+            "trigger"
            ],
            "properties": {
             "trigger": {
              "type": "string",
-             "description": "api_code of the trigger field"
+             "description": "api_code of the trigger field. An associated or display field of a form association is named `<association api_code>_associated_<its api_code in the associated form>`, e.g. `field_1_associated_field_2`; it can be a trigger when a field of its type can, and takes the comparators and choices of that field in the associated form. The form association itself cannot be a trigger"
             },
             "comparator": {
              "type": "string",
@@ -5725,7 +5717,7 @@
                "number"
               ]
              },
-             "description": "Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
+             "description": "Required. Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
             },
             "parent_choices": {
              "type": "array",
@@ -6910,7 +6902,7 @@
  {
   "operationId": "updateForm",
   "summary": "Edit a form",
-  "description": "Edits a form's field display rules (logic jumps) incrementally and leaves the other rules unchanged; the index is the one get_field_rules returns. Same as edit_form with only field_rules.\nIncremental field display rule operations; `remove` / `update` target a rule by the 0-based `index` that `GET /forms/{form_token}/field_rules` returns; the same index cannot be both removed and updated. `add` returns 400 on an exam or evaluation with random questions on",
+  "description": "Edits a form's field display rules (logic jumps) incrementally and leaves the other rules unchanged; the index is the one get_field_rules returns. Same as edit_form with only field_rules.\nIncremental field display rule operations; `remove` / `update` target a rule by the 0-based `index` that `GET /forms/{form_token}/field_rules` returns, every index in one request refers to the list before it, and `add` appends at the end; the same index cannot be both removed and updated. `add` returns 400 on an exam or evaluation with random questions on",
   "tag": "Forms",
   "method": "patch",
   "path": "/forms/{form_token}",
@@ -6958,7 +6950,7 @@
         "items": {
          "type": "string"
         },
-        "description": "api_codes of the affected fields; may be omitted when `targets_display_mode=abort`"
+        "description": "api_codes of the affected fields; empty or omitted when `targets_display_mode=abort`"
        },
        "targets_display_mode": {
         "type": "string",
@@ -6981,13 +6973,12 @@
         "items": {
          "type": "object",
          "required": [
-          "trigger",
-          "value"
+          "trigger"
          ],
          "properties": {
           "trigger": {
            "type": "string",
-           "description": "api_code of the trigger field"
+           "description": "api_code of the trigger field. An associated or display field of a form association is named `<association api_code>_associated_<its api_code in the associated form>`, e.g. `field_1_associated_field_2`; it can be a trigger when a field of its type can, and takes the comparators and choices of that field in the associated form. The form association itself cannot be a trigger"
           },
           "comparator": {
            "type": "string",
@@ -7005,7 +6996,7 @@
              "number"
             ]
            },
-           "description": "Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
+           "description": "Required. Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
           },
           "parent_choices": {
            "type": "array",
@@ -7042,7 +7033,7 @@
         "items": {
          "type": "string"
         },
-        "description": "api_codes of the affected fields; may be omitted when `targets_display_mode=abort`"
+        "description": "api_codes of the affected fields; empty or omitted when `targets_display_mode=abort`"
        },
        "targets_display_mode": {
         "type": "string",
@@ -7065,13 +7056,12 @@
         "items": {
          "type": "object",
          "required": [
-          "trigger",
-          "value"
+          "trigger"
          ],
          "properties": {
           "trigger": {
            "type": "string",
-           "description": "api_code of the trigger field"
+           "description": "api_code of the trigger field. An associated or display field of a form association is named `<association api_code>_associated_<its api_code in the associated form>`, e.g. `field_1_associated_field_2`; it can be a trigger when a field of its type can, and takes the comparators and choices of that field in the associated form. The form association itself cannot be a trigger"
           },
           "comparator": {
            "type": "string",
@@ -7089,7 +7079,7 @@
              "number"
             ]
            },
-           "description": "Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
+           "description": "Required. Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
           },
           "parent_choices": {
            "type": "array",
@@ -7414,7 +7404,7 @@
  {
   "operationId": "updateForm",
   "summary": "Edit a form",
-  "description": "Edits an exam form: name / description / adding, removing and changing questions / general settings, plus the exam settings in exam_setting. Updates the exam settings first (a form that is not an exam is refused, and nothing else changes), then the form itself.\nEdits a form partially; also accepts `PUT`. The request body must contain at least one of `name` / `description` / `fields` / `setting` / `field_rules` / `redirect_rules` / `layout`, otherwise returns 400.\n- `fields` is changed incrementally through four kinds of operation, `add` / `remove` / `update` / `update_choices`; fields, choices and api_codes not mentioned are all kept;\n  `update[].type` changes a field's type in place, and a change that clears entry data must carry `confirm_data_loss: true`;\n  exam questions and customized fields (Department / Grade) cannot change type in place — remove the field and add a new one instead.\n- `field_rules` does `add` / `remove` / `update` on rules located by the `index` that `GET /forms/{form_token}/field_rules` returns; `redirect_rules` does the same with `GET /forms/{form_token}/redirect_rules`, and adding or changing one needs a plan with the `field_redirect_rules` feature.\n- `setting`, as on create, accepts only whitelisted keys.\nReturns the full updated form structure.",
+  "description": "Edits an exam form: name / description / adding, removing and changing questions / general settings, plus the exam settings in exam_setting. Updates the exam settings first (a form that is not an exam is refused, and nothing else changes), then the form itself.\nEdits a form partially; also accepts `PUT`. The request body must contain at least one of `name` / `description` / `fields` / `setting` / `field_rules` / `redirect_rules` / `layout`, otherwise returns 400.\n- `fields` is changed incrementally through four kinds of operation, `add` / `remove` / `update` / `update_choices`; fields, choices and api_codes not mentioned are all kept;\n  `update[].type` changes a field's type in place, and a change that clears entry data must carry `confirm_data_loss: true`;\n  exam questions and customized fields (Department / Grade) cannot change type in place — remove the field and add a new one instead.\n- `field_rules` does `add` / `remove` / `update` on rules located by the `index` that `GET /forms/{form_token}/field_rules` returns, every index in one request referring to the list before it; once a rule is removed, or broken by a field or choice edit, the later indexes shift down, so read the list again before the next update or removal. `redirect_rules` does the same with `GET /forms/{form_token}/redirect_rules`, and adding or changing one needs a plan with the `field_redirect_rules` feature.\n- `setting`, as on create, accepts only whitelisted keys.\nReturns the full updated form structure.",
   "tag": "Forms",
   "method": "patch",
   "path": "/forms/{form_token}",
@@ -7870,7 +7860,7 @@
     },
     "field_rules": {
      "type": "object",
-     "description": "Incremental field display rule operations; `remove` / `update` target a rule by the 0-based `index` that `GET /forms/{form_token}/field_rules` returns; the same index cannot be both removed and updated. `add` returns 400 on an exam or evaluation with random questions on",
+     "description": "Incremental field display rule operations; `remove` / `update` target a rule by the 0-based `index` that `GET /forms/{form_token}/field_rules` returns, every index in one request refers to the list before it, and `add` appends at the end; the same index cannot be both removed and updated. `add` returns 400 on an exam or evaluation with random questions on",
      "properties": {
       "add": {
        "type": "array",
@@ -7886,7 +7876,7 @@
           "items": {
            "type": "string"
           },
-          "description": "api_codes of the affected fields; may be omitted when `targets_display_mode=abort`"
+          "description": "api_codes of the affected fields; empty or omitted when `targets_display_mode=abort`"
          },
          "targets_display_mode": {
           "type": "string",
@@ -7909,13 +7899,12 @@
           "items": {
            "type": "object",
            "required": [
-            "trigger",
-            "value"
+            "trigger"
            ],
            "properties": {
             "trigger": {
              "type": "string",
-             "description": "api_code of the trigger field"
+             "description": "api_code of the trigger field. An associated or display field of a form association is named `<association api_code>_associated_<its api_code in the associated form>`, e.g. `field_1_associated_field_2`; it can be a trigger when a field of its type can, and takes the comparators and choices of that field in the associated form. The form association itself cannot be a trigger"
             },
             "comparator": {
              "type": "string",
@@ -7933,7 +7922,7 @@
                "number"
               ]
              },
-             "description": "Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
+             "description": "Required. Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
             },
             "parent_choices": {
              "type": "array",
@@ -7970,7 +7959,7 @@
           "items": {
            "type": "string"
           },
-          "description": "api_codes of the affected fields; may be omitted when `targets_display_mode=abort`"
+          "description": "api_codes of the affected fields; empty or omitted when `targets_display_mode=abort`"
          },
          "targets_display_mode": {
           "type": "string",
@@ -7993,13 +7982,12 @@
           "items": {
            "type": "object",
            "required": [
-            "trigger",
-            "value"
+            "trigger"
            ],
            "properties": {
             "trigger": {
              "type": "string",
-             "description": "api_code of the trigger field"
+             "description": "api_code of the trigger field. An associated or display field of a form association is named `<association api_code>_associated_<its api_code in the associated form>`, e.g. `field_1_associated_field_2`; it can be a trigger when a field of its type can, and takes the comparators and choices of that field in the associated form. The form association itself cannot be a trigger"
             },
             "comparator": {
              "type": "string",
@@ -8017,7 +8005,7 @@
                "number"
               ]
              },
-             "description": "Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
+             "description": "Required. Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
             },
             "parent_choices": {
              "type": "array",
@@ -8039,7 +8027,7 @@
     },
     "redirect_rules": {
      "type": "object",
-     "description": "Incremental redirect rule operations; `remove` / `update` target a rule by the 0-based `index` that `GET /forms/{form_token}/redirect_rules` returns; the same index cannot be both removed and updated. `add` / `update` need a plan with the `field_redirect_rules` feature; `add` returns 400 on an exam or evaluation with random questions on",
+     "description": "Incremental redirect rule operations; `remove` / `update` target a rule by the 0-based `index` that `GET /forms/{form_token}/redirect_rules` returns, every index in one request refers to the list before it, and `add` appends at the end; the same index cannot be both removed and updated. `add` / `update` need a plan with the `field_redirect_rules` feature; `add` returns 400 on an exam or evaluation with random questions on",
      "properties": {
       "add": {
        "type": "array",
@@ -8067,13 +8055,12 @@
           "items": {
            "type": "object",
            "required": [
-            "trigger",
-            "value"
+            "trigger"
            ],
            "properties": {
             "trigger": {
              "type": "string",
-             "description": "api_code of the trigger field"
+             "description": "api_code of the trigger field. An associated or display field of a form association is named `<association api_code>_associated_<its api_code in the associated form>`, e.g. `field_1_associated_field_2`; it can be a trigger when a field of its type can, and takes the comparators and choices of that field in the associated form. The form association itself cannot be a trigger"
             },
             "comparator": {
              "type": "string",
@@ -8091,7 +8078,7 @@
                "number"
               ]
              },
-             "description": "Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
+             "description": "Required. Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
             },
             "parent_choices": {
              "type": "array",
@@ -8140,13 +8127,12 @@
           "items": {
            "type": "object",
            "required": [
-            "trigger",
-            "value"
+            "trigger"
            ],
            "properties": {
             "trigger": {
              "type": "string",
-             "description": "api_code of the trigger field"
+             "description": "api_code of the trigger field. An associated or display field of a form association is named `<association api_code>_associated_<its api_code in the associated form>`, e.g. `field_1_associated_field_2`; it can be a trigger when a field of its type can, and takes the comparators and choices of that field in the associated form. The form association itself cannot be a trigger"
             },
             "comparator": {
              "type": "string",
@@ -8164,7 +8150,7 @@
                "number"
               ]
              },
-             "description": "Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
+             "description": "Required. Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
             },
             "parent_choices": {
              "type": "array",
@@ -8502,7 +8488,7 @@
  {
   "operationId": "updateForm",
   "summary": "Edit a form",
-  "description": "Edits an evaluation form: name / description / adding, removing and changing questions / general settings, plus the evaluation settings in evaluation_setting. Updates the evaluation settings first, then the form itself. Scored questions write answers / answer_setting_mode as in create_evaluation_form (one answer per choice, with relative).\nEdits a form partially; also accepts `PUT`. The request body must contain at least one of `name` / `description` / `fields` / `setting` / `field_rules` / `redirect_rules` / `layout`, otherwise returns 400.\n- `fields` is changed incrementally through four kinds of operation, `add` / `remove` / `update` / `update_choices`; fields, choices and api_codes not mentioned are all kept;\n  `update[].type` changes a field's type in place, and a change that clears entry data must carry `confirm_data_loss: true`;\n  exam questions and customized fields (Department / Grade) cannot change type in place — remove the field and add a new one instead.\n- `field_rules` does `add` / `remove` / `update` on rules located by the `index` that `GET /forms/{form_token}/field_rules` returns; `redirect_rules` does the same with `GET /forms/{form_token}/redirect_rules`, and adding or changing one needs a plan with the `field_redirect_rules` feature.\n- `setting`, as on create, accepts only whitelisted keys.\nReturns the full updated form structure.",
+  "description": "Edits an evaluation form: name / description / adding, removing and changing questions / general settings, plus the evaluation settings in evaluation_setting. Updates the evaluation settings first, then the form itself. Scored questions write answers / answer_setting_mode as in create_evaluation_form (one answer per choice, with relative).\nEdits a form partially; also accepts `PUT`. The request body must contain at least one of `name` / `description` / `fields` / `setting` / `field_rules` / `redirect_rules` / `layout`, otherwise returns 400.\n- `fields` is changed incrementally through four kinds of operation, `add` / `remove` / `update` / `update_choices`; fields, choices and api_codes not mentioned are all kept;\n  `update[].type` changes a field's type in place, and a change that clears entry data must carry `confirm_data_loss: true`;\n  exam questions and customized fields (Department / Grade) cannot change type in place — remove the field and add a new one instead.\n- `field_rules` does `add` / `remove` / `update` on rules located by the `index` that `GET /forms/{form_token}/field_rules` returns, every index in one request referring to the list before it; once a rule is removed, or broken by a field or choice edit, the later indexes shift down, so read the list again before the next update or removal. `redirect_rules` does the same with `GET /forms/{form_token}/redirect_rules`, and adding or changing one needs a plan with the `field_redirect_rules` feature.\n- `setting`, as on create, accepts only whitelisted keys.\nReturns the full updated form structure.",
   "tag": "Forms",
   "method": "patch",
   "path": "/forms/{form_token}",
@@ -8958,7 +8944,7 @@
     },
     "field_rules": {
      "type": "object",
-     "description": "Incremental field display rule operations; `remove` / `update` target a rule by the 0-based `index` that `GET /forms/{form_token}/field_rules` returns; the same index cannot be both removed and updated. `add` returns 400 on an exam or evaluation with random questions on",
+     "description": "Incremental field display rule operations; `remove` / `update` target a rule by the 0-based `index` that `GET /forms/{form_token}/field_rules` returns, every index in one request refers to the list before it, and `add` appends at the end; the same index cannot be both removed and updated. `add` returns 400 on an exam or evaluation with random questions on",
      "properties": {
       "add": {
        "type": "array",
@@ -8974,7 +8960,7 @@
           "items": {
            "type": "string"
           },
-          "description": "api_codes of the affected fields; may be omitted when `targets_display_mode=abort`"
+          "description": "api_codes of the affected fields; empty or omitted when `targets_display_mode=abort`"
          },
          "targets_display_mode": {
           "type": "string",
@@ -8997,13 +8983,12 @@
           "items": {
            "type": "object",
            "required": [
-            "trigger",
-            "value"
+            "trigger"
            ],
            "properties": {
             "trigger": {
              "type": "string",
-             "description": "api_code of the trigger field"
+             "description": "api_code of the trigger field. An associated or display field of a form association is named `<association api_code>_associated_<its api_code in the associated form>`, e.g. `field_1_associated_field_2`; it can be a trigger when a field of its type can, and takes the comparators and choices of that field in the associated form. The form association itself cannot be a trigger"
             },
             "comparator": {
              "type": "string",
@@ -9021,7 +9006,7 @@
                "number"
               ]
              },
-             "description": "Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
+             "description": "Required. Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
             },
             "parent_choices": {
              "type": "array",
@@ -9058,7 +9043,7 @@
           "items": {
            "type": "string"
           },
-          "description": "api_codes of the affected fields; may be omitted when `targets_display_mode=abort`"
+          "description": "api_codes of the affected fields; empty or omitted when `targets_display_mode=abort`"
          },
          "targets_display_mode": {
           "type": "string",
@@ -9081,13 +9066,12 @@
           "items": {
            "type": "object",
            "required": [
-            "trigger",
-            "value"
+            "trigger"
            ],
            "properties": {
             "trigger": {
              "type": "string",
-             "description": "api_code of the trigger field"
+             "description": "api_code of the trigger field. An associated or display field of a form association is named `<association api_code>_associated_<its api_code in the associated form>`, e.g. `field_1_associated_field_2`; it can be a trigger when a field of its type can, and takes the comparators and choices of that field in the associated form. The form association itself cannot be a trigger"
             },
             "comparator": {
              "type": "string",
@@ -9105,7 +9089,7 @@
                "number"
               ]
              },
-             "description": "Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
+             "description": "Required. Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
             },
             "parent_choices": {
              "type": "array",
@@ -9127,7 +9111,7 @@
     },
     "redirect_rules": {
      "type": "object",
-     "description": "Incremental redirect rule operations; `remove` / `update` target a rule by the 0-based `index` that `GET /forms/{form_token}/redirect_rules` returns; the same index cannot be both removed and updated. `add` / `update` need a plan with the `field_redirect_rules` feature; `add` returns 400 on an exam or evaluation with random questions on",
+     "description": "Incremental redirect rule operations; `remove` / `update` target a rule by the 0-based `index` that `GET /forms/{form_token}/redirect_rules` returns, every index in one request refers to the list before it, and `add` appends at the end; the same index cannot be both removed and updated. `add` / `update` need a plan with the `field_redirect_rules` feature; `add` returns 400 on an exam or evaluation with random questions on",
      "properties": {
       "add": {
        "type": "array",
@@ -9155,13 +9139,12 @@
           "items": {
            "type": "object",
            "required": [
-            "trigger",
-            "value"
+            "trigger"
            ],
            "properties": {
             "trigger": {
              "type": "string",
-             "description": "api_code of the trigger field"
+             "description": "api_code of the trigger field. An associated or display field of a form association is named `<association api_code>_associated_<its api_code in the associated form>`, e.g. `field_1_associated_field_2`; it can be a trigger when a field of its type can, and takes the comparators and choices of that field in the associated form. The form association itself cannot be a trigger"
             },
             "comparator": {
              "type": "string",
@@ -9179,7 +9162,7 @@
                "number"
               ]
              },
-             "description": "Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
+             "description": "Required. Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
             },
             "parent_choices": {
              "type": "array",
@@ -9228,13 +9211,12 @@
           "items": {
            "type": "object",
            "required": [
-            "trigger",
-            "value"
+            "trigger"
            ],
            "properties": {
             "trigger": {
              "type": "string",
-             "description": "api_code of the trigger field"
+             "description": "api_code of the trigger field. An associated or display field of a form association is named `<association api_code>_associated_<its api_code in the associated form>`, e.g. `field_1_associated_field_2`; it can be a trigger when a field of its type can, and takes the comparators and choices of that field in the associated form. The form association itself cannot be a trigger"
             },
             "comparator": {
              "type": "string",
@@ -9252,7 +9234,7 @@
                "number"
               ]
              },
-             "description": "Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
+             "description": "Required. Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between"
             },
             "parent_choices": {
              "type": "array",

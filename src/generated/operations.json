@@ -189,7 +189,7 @@
  "updateForm": {
   "operationId": "updateForm",
   "summary": "Edit a form",
-  "description": "Edits a form partially; also accepts `PUT`. The request body must contain at least one of `name` / `description` / `fields` / `setting` / `field_rules` / `redirect_rules` / `layout`, otherwise returns 400.\n- `fields` is changed incrementally through four kinds of operation, `add` / `remove` / `update` / `update_choices`; fields, choices and api_codes not mentioned are all kept;\n  `update[].type` changes a field's type in place, and a change that clears entry data must carry `confirm_data_loss: true`;\n  exam questions and customized fields (Department / Grade) cannot change type in place — remove the field and add a new one instead.\n- `field_rules` does `add` / `remove` / `update` on rules located by the `index` that `GET /forms/{form_token}/field_rules` returns; `redirect_rules` does the same with `GET /forms/{form_token}/redirect_rules`, and adding or changing one needs a plan with the `field_redirect_rules` feature.\n- `setting`, as on create, accepts only whitelisted keys.\nReturns the full updated form structure.",
+  "description": "Edits a form partially; also accepts `PUT`. The request body must contain at least one of `name` / `description` / `fields` / `setting` / `field_rules` / `redirect_rules` / `layout`, otherwise returns 400.\n- `fields` is changed incrementally through four kinds of operation, `add` / `remove` / `update` / `update_choices`; fields, choices and api_codes not mentioned are all kept;\n  `update[].type` changes a field's type in place, and a change that clears entry data must carry `confirm_data_loss: true`;\n  exam questions and customized fields (Department / Grade) cannot change type in place — remove the field and add a new one instead.\n- `field_rules` does `add` / `remove` / `update` on rules located by the `index` that `GET /forms/{form_token}/field_rules` returns, every index in one request referring to the list before it; once a rule is removed, or broken by a field or choice edit, the later indexes shift down, so read the list again before the next update or removal. `redirect_rules` does the same with `GET /forms/{form_token}/redirect_rules`, and adding or changing one needs a plan with the `field_redirect_rules` feature.\n- `setting`, as on create, accepts only whitelisted keys.\nReturns the full updated form structure.",
   "tag": "Forms",
   "method": "patch",
   "path": "/forms/{form_token}",
@@ -2025,7 +2025,7 @@
  "updateFormTheme": {
   "operationId": "updateFormTheme",
   "summary": "Update a form's theme",
-  "description": "Partially updates the form's theme: colors, background, header image, typography, form container and submit button.",
+  "description": "Partially updates the form's theme: colors, background, header image, typography, form container and submit button.\nTo hide the header, send `{\"header\": {\"type\": \"none\"}}`; its image and carousel are kept. To remove the header image as well, add `\"header_image_attachment_id\": \"\"` to that header.",
   "tag": "Form Settings",
   "method": "patch",
   "path": "/forms/{form_token}/theme",
@@ -2287,7 +2287,7 @@
  "listFieldRules": {
   "operationId": "listFieldRules",
   "summary": "Show a form's field display rules",
-  "description": "Returns the form's effective field display rules (logic jumps). `index` is the 0-based position; field_rules updates and removals in PATCH /forms/{form_token} locate rules by this index.",
+  "description": "Returns the form's effective field display rules (logic jumps). `index` is the 0-based position; field_rules updates and removals in PATCH /forms/{form_token} locate rules by this index. Removing a rule, or a field or choice edit that breaks one (such as removing its trigger field or the choice its condition names), drops it from this list and shifts the later indexes down: read the list again before the next update or removal.",
   "tag": "Forms",
   "method": "get",
   "path": "/forms/{form_token}/field_rules",
@@ -2309,7 +2309,7 @@
  "listRedirectRules": {
   "operationId": "listRedirectRules",
   "summary": "Show a form's redirect rules",
-  "description": "Returns the form's effective redirect rules: a submission that meets a rule's conditions goes to its `redirect_url` instead of the success page, on a plan with the `field_redirect_rules` feature. `index` is the 0-based position; redirect_rules updates and removals in PATCH /forms/{form_token} locate rules by this index.",
+  "description": "Returns the form's effective redirect rules: a submission that meets a rule's conditions goes to its `redirect_url` instead of the success page, on a plan with the `field_redirect_rules` feature. `index` is the 0-based position; redirect_rules updates and removals in PATCH /forms/{form_token} locate rules by this index. Removing a rule, or a field or choice edit that breaks one (such as removing its trigger field or the choice its condition names), drops it from this list and shifts the later indexes down: read the list again before the next update or removal.",
   "tag": "Forms",
   "method": "get",
   "path": "/forms/{form_token}/redirect_rules",
@@ -2344,6 +2344,62 @@
   ],
   "paramNames": [
    "form_token"
+  ],
+  "successStatus": 200,
+  "scopes": [
+   "forms"
+  ]
+ },
+ "createExtendedAttribute": {
+  "operationId": "createExtendedAttribute",
+  "summary": "Create a source-tracking link",
+  "description": "Creates a source-tracking link on the default domain (`cname: false`): the fill link carrying `x_field_1=<value>`, so each entry submitted through it records `value` in `x_field_1`. It shows in the web app's list too. Takes the predefined admin role on the form (a custom role does not count; an account token needs none).\n- A `value` the form already has on a default-domain link returns that link (200) instead of a second one.",
+  "tag": "Forms",
+  "method": "post",
+  "path": "/forms/{form_token}/extended_attributes",
+  "params": [
+   {
+    "name": "form_token",
+    "in": "path",
+    "required": true
+   }
+  ],
+  "paramNames": [
+   "form_token"
+  ],
+  "body": {
+   "contentType": "application/json",
+   "required": true,
+   "flatten": true
+  },
+  "successStatus": 200,
+  "scopes": [
+   "forms"
+  ],
+  "responseSchema": "ExtendedAttribute"
+ },
+ "deleteExtendedAttribute": {
+  "operationId": "deleteExtendedAttribute",
+  "summary": "Delete a source-tracking link",
+  "description": "Deletes a source-tracking link from the form's list; entries keep their `x_field_1`. The link itself keeps working, and an entry submitted through it lists its value again. Takes the predefined admin role on the form (a custom role does not count; an account token needs none).",
+  "tag": "Forms",
+  "method": "delete",
+  "path": "/forms/{form_token}/extended_attributes/{id}",
+  "params": [
+   {
+    "name": "form_token",
+    "in": "path",
+    "required": true
+   },
+   {
+    "name": "id",
+    "in": "path",
+    "required": true
+   }
+  ],
+  "paramNames": [
+   "form_token",
+   "id"
   ],
   "successStatus": 200,
   "scopes": [
@@ -2460,6 +2516,112 @@
   "scopes": [
    "forms"
   ]
+ },
+ "listFormCooperatorLinks": {
+  "operationId": "listFormCooperatorLinks",
+  "summary": "List a form's invite links",
+  "description": "Returns the form's cooperator invite links: whoever accepts one joins the form with its role, as with the link invitation on the form's cooperation page.\n- Takes the predefined admin role on the form (a custom role does not count; an account token needs none) and, on an Enterprise form, membership of its account.\n- Links whose user_role is not external are listed only to an owner or admin of the form's account, and never to an OAuth token. Off an Enterprise plan, such a link still lets people join the form with its role but no longer makes them members of the account; DELETE closes it.",
+  "tag": "Forms",
+  "method": "get",
+  "path": "/forms/{form_token}/cooperator_links",
+  "params": [
+   {
+    "name": "form_token",
+    "in": "path",
+    "required": true
+   }
+  ],
+  "paramNames": [
+   "form_token"
+  ],
+  "successStatus": 200,
+  "scopes": [
+   "forms"
+  ]
+ },
+ "createFormCooperatorLink": {
+  "operationId": "createFormCooperatorLink",
+  "summary": "Create an invite link",
+  "description": "Returns the form's invite link for the role and user_role, creating it when there is none, as picking them in the link invitation on the form's cooperation page does.\n- Takes the predefined admin role on the form (a custom role does not count; an account token needs none) and, on an Enterprise form, membership of its account.\n- A table has only the manager and data_viewer roles.\n- A user_role other than external takes an owner or admin of the form's account, on an Enterprise plan; an OAuth token cannot ask for one.\n- Links do not expire; DELETE /forms/{form_token}/cooperator_links/{token} closes one.",
+  "tag": "Forms",
+  "method": "post",
+  "path": "/forms/{form_token}/cooperator_links",
+  "params": [
+   {
+    "name": "form_token",
+    "in": "path",
+    "required": true
+   }
+  ],
+  "paramNames": [
+   "form_token"
+  ],
+  "body": {
+   "contentType": "application/json",
+   "required": true,
+   "flatten": true
+  },
+  "successStatus": 200,
+  "scopes": [
+   "forms"
+  ],
+  "responseSchema": "CooperatorLink"
+ },
+ "deleteFormCooperatorLink": {
+  "operationId": "deleteFormCooperatorLink",
+  "summary": "Close an invite link",
+  "description": "Deletes the invite link, so opening it no longer joins the form.\n- Takes the predefined admin role on the form (a custom role does not count; an account token needs none) and, on an Enterprise form, membership of its account.",
+  "tag": "Forms",
+  "method": "delete",
+  "path": "/forms/{form_token}/cooperator_links/{token}",
+  "params": [
+   {
+    "name": "form_token",
+    "in": "path",
+    "required": true
+   },
+   {
+    "name": "token",
+    "in": "path",
+    "required": true
+   }
+  ],
+  "paramNames": [
+   "form_token",
+   "token"
+  ],
+  "successStatus": 200,
+  "scopes": [
+   "forms"
+  ]
+ },
+ "transferForm": {
+  "operationId": "transferForm",
+  "summary": "Transfer a form to another user",
+  "description": "Makes another user the form's owner (creator), as transferring the form on its cooperation page does.\n- Only the form's creator can transfer it; an account token acts as the account owner.\n- On an Enterprise account the new owner must be an active member of the caller's account (GET /billing_account/users); otherwise a cooperator on the form (GET /forms/{form_token}/cooperators) or the caller's own user in another account they belong to.\n- The new owner becomes a manager; the caller loses their own role on the form and keeps only a role a folder gives them.\n- A new owner in another account gets the form without its payment, WeChat and authorized app settings, and paid features beyond their plan stop working.",
+  "tag": "Forms",
+  "method": "patch",
+  "path": "/forms/{form_token}/owner",
+  "params": [
+   {
+    "name": "form_token",
+    "in": "path",
+    "required": true
+   }
+  ],
+  "paramNames": [
+   "form_token"
+  ],
+  "body": {
+   "contentType": "application/json",
+   "required": true,
+   "flatten": true
+  },
+  "successStatus": 200,
+  "scopes": [
+   "forms"
+  ],
+  "responseSchema": "FormOwner"
  },
  "copyForm": {
   "operationId": "copyForm",
@@ -6012,6 +6174,171 @@
    "artifacts"
   ],
   "responseSchema": "ArtifactDataSourceListResponse"
+ },
+ "listRooms": {
+  "operationId": "listRooms",
+  "summary": "List rooms",
+  "description": "The current user's rooms in the current account (shared live spaces that pages declare in `gd-room`), the most recently changed first.\n- Paging: `next` is a row offset; pass it back unchanged for the next page. 50 per page by default, `limit` changes it (at most 1000).",
+  "tag": "Artifacts",
+  "method": "get",
+  "path": "/rooms",
+  "params": [
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false
+   },
+   {
+    "name": "next",
+    "in": "query",
+    "required": false
+   },
+   {
+    "name": "page",
+    "in": "query",
+    "required": false
+   },
+   {
+    "name": "skip",
+    "in": "query",
+    "required": false
+   }
+  ],
+  "paramNames": [
+   "limit",
+   "next",
+   "page",
+   "skip"
+  ],
+  "successStatus": 200,
+  "scopes": [
+   "artifacts"
+  ],
+  "responseSchema": "RoomListResponse"
+ },
+ "createRoom": {
+  "operationId": "createRoom",
+  "summary": "Create a room",
+  "description": "Creates a room with its datasets; a page joins it by declaring the room's `token` in its `gd-room` block. Rules such as phases, votes or turns live in the page, not the room.",
+  "tag": "Artifacts",
+  "method": "post",
+  "path": "/rooms",
+  "params": [],
+  "paramNames": [],
+  "body": {
+   "contentType": "application/json",
+   "required": true,
+   "flatten": true
+  },
+  "successStatus": 201,
+  "scopes": [
+   "artifacts"
+  ],
+  "responseSchema": "Room"
+ },
+ "getRoom": {
+  "operationId": "getRoom",
+  "summary": "Show a room",
+  "description": "Returns the room with its datasets and shared variables; its items are listed at `/rooms/{token}/items`.",
+  "tag": "Artifacts",
+  "method": "get",
+  "path": "/rooms/{token}",
+  "params": [
+   {
+    "name": "token",
+    "in": "path",
+    "required": true
+   }
+  ],
+  "paramNames": [
+   "token"
+  ],
+  "successStatus": 200,
+  "scopes": [
+   "artifacts"
+  ],
+  "responseSchema": "Room"
+ },
+ "updateRoom": {
+  "operationId": "updateRoom",
+  "summary": "Change a room",
+  "description": "Renames the room, replaces its datasets, merges its variables or changes its state; open pages reload it at once.",
+  "tag": "Artifacts",
+  "method": "patch",
+  "path": "/rooms/{token}",
+  "params": [
+   {
+    "name": "token",
+    "in": "path",
+    "required": true
+   }
+  ],
+  "paramNames": [
+   "token"
+  ],
+  "body": {
+   "contentType": "application/json",
+   "required": true,
+   "flatten": true
+  },
+  "successStatus": 200,
+  "scopes": [
+   "artifacts"
+  ],
+  "responseSchema": "Room"
+ },
+ "listRoomItems": {
+  "operationId": "listRoomItems",
+  "summary": "List a room's items",
+  "description": "Lists the items a room's pages show, oldest first; items of a private dataset that is not revealed yet are only counted in `hidden`, and anonymous datasets show no author.\n- Paging: `next` is a row offset; pass it back unchanged for the next page. 50 per page by default, `limit` changes it (at most 1000).",
+  "tag": "Artifacts",
+  "method": "get",
+  "path": "/rooms/{token}/items",
+  "params": [
+   {
+    "name": "token",
+    "in": "path",
+    "required": true
+   },
+   {
+    "name": "dataset",
+    "in": "query",
+    "required": false
+   },
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false
+   },
+   {
+    "name": "next",
+    "in": "query",
+    "required": false
+   },
+   {
+    "name": "page",
+    "in": "query",
+    "required": false
+   },
+   {
+    "name": "skip",
+    "in": "query",
+    "required": false
+   }
+  ],
+  "paramNames": [
+   "token",
+   "dataset",
+   "limit",
+   "next",
+   "page",
+   "skip"
+  ],
+  "successStatus": 200,
+  "scopes": [
+   "artifacts"
+  ],
+  "responseSchema": "RoomItemListResponse"
  },
  "createTemplateUsage": {
   "operationId": "createTemplateUsage",

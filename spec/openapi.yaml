@@ -53,7 +53,7 @@ info:
 
     ## Error format
     Business errors always return `{ "error_description": "..." }`; the HTTP status code gives the error category:
-    `400` parameter or data validation failed, `401` not authenticated, `402` not supported by the plan, `403` no permission / quota used up / insufficient scope,
+    `400` parameter or data validation failed, `401` not authenticated, `402` not supported by the plan or a plugin not bought, `403` no permission / quota used up / insufficient scope,
     `404` resource does not exist or is not accessible, `422` every item of a batch operation failed, `429` rate limit exceeded.
 
     ## Pagination
@@ -83,7 +83,7 @@ tags:
 - name: Form Settings
   description: 'Form settings: submission settings, access policy, Webhook, theme, closing rules, exam / evaluation scene settings.'
 - name: Plugins
-  description: Plugin center plugins (check-in for now). A plugin campaign is bound to one form, and only its creator can see and change it. The account must have enabled the plugin in the plugin center, or the request returns 402.
+  description: Plugin center plugins (check-in for now). A plugin campaign is bound to one form, and only its creator can see and change it. The account must be able to use the plugin (bought, gifted, in a package, or on trial), or the request returns 402 with `plugin_required`, which says whether to buy the plugin or upgrade the plan first.
 - name: Entries
   description: 'Form entries: list, query, create, update, delete and batch operations, and sending SMS / email to entries.'
 - name: Tables
@@ -288,7 +288,7 @@ paths:
         - `fields` is changed incrementally through four kinds of operation, `add` / `remove` / `update` / `update_choices`; fields, choices and api_codes not mentioned are all kept;
           `update[].type` changes a field's type in place, and a change that clears entry data must carry `confirm_data_loss: true`;
           exam questions and customized fields (Department / Grade) cannot change type in place — remove the field and add a new one instead.
-        - `field_rules` does `add` / `remove` / `update` on rules located by the `index` that `GET /forms/{form_token}/field_rules` returns; `redirect_rules` does the same with `GET /forms/{form_token}/redirect_rules`, and adding or changing one needs a plan with the `field_redirect_rules` feature.
+        - `field_rules` does `add` / `remove` / `update` on rules located by the `index` that `GET /forms/{form_token}/field_rules` returns, every index in one request referring to the list before it; once a rule is removed, or broken by a field or choice edit, the later indexes shift down, so read the list again before the next update or removal. `redirect_rules` does the same with `GET /forms/{form_token}/redirect_rules`, and adding or changing one needs a plan with the `field_redirect_rules` feature.
         - `setting`, as on create, accepts only whitelisted keys.
         Returns the full updated form structure.
 
@@ -2468,6 +2468,7 @@ paths:
       summary: Update a form's theme
       description: |
         Partially updates the form's theme: colors, background, header image, typography, form container and submit button.
+        To hide the header, send `{"header": {"type": "none"}}`; its image and carousel are kept. To remove the header image as well, add `"header_image_attachment_id": ""` to that header.
 
         OAuth scope: form_setting
       operationId: updateFormTheme
@@ -2495,7 +2496,7 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '402':
-          description: The current plan does not include API v1, or there are not enough AI points for `generate_header_image`
+          description: The current plan does not include API v1 or, for `submit_button.hidden`, hiding the submit button; or there are not enough AI points for `generate_header_image`
           content:
             application/json:
               schema:
@@ -2856,7 +2857,7 @@ paths:
       - Forms
       summary: Show a form's field display rules
       description: |
-        Returns the form's effective field display rules (logic jumps). `index` is the 0-based position; field_rules updates and removals in PATCH /forms/{form_token} locate rules by this index.
+        Returns the form's effective field display rules (logic jumps). `index` is the 0-based position; field_rules updates and removals in PATCH /forms/{form_token} locate rules by this index. Removing a rule, or a field or choice edit that breaks one (such as removing its trigger field or the choice its condition names), drops it from this list and shifts the later indexes down: read the list again before the next update or removal.
         OAuth scope: forms
       operationId: listFieldRules
       parameters:
@@ -2893,7 +2894,7 @@ paths:
       - Forms
       summary: Show a form's redirect rules
       description: |
-        Returns the form's effective redirect rules: a submission that meets a rule's conditions goes to its `redirect_url` instead of the success page, on a plan with the `field_redirect_rules` feature. `index` is the 0-based position; redirect_rules updates and removals in PATCH /forms/{form_token} locate rules by this index.
+        Returns the form's effective redirect rules: a submission that meets a rule's conditions goes to its `redirect_url` instead of the success page, on a plan with the `field_redirect_rules` feature. `index` is the 0-based position; redirect_rules updates and removals in PATCH /forms/{form_token} locate rules by this index. Removing a rule, or a field or choice edit that breaks one (such as removing its trigger field or the choice its condition names), drops it from this list and shifts the later indexes down: read the list again before the next update or removal.
         OAuth scope: forms
       operationId: listRedirectRules
       parameters:
@@ -2960,6 +2961,117 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+      - Forms
+      summary: Create a source-tracking link
+      description: |
+        Creates a source-tracking link on the default domain (`cname: false`): the fill link carrying `x_field_1=<value>`, so each entry submitted through it records `value` in `x_field_1`. It shows in the web app's list too. Takes the predefined admin role on the form (a custom role does not count; an account token needs none).
+        OAuth scope: forms
+        - A `value` the form already has on a default-domain link returns that link (200) instead of a second one.
+      operationId: createExtendedAttribute
+      parameters:
+      - $ref: '#/components/parameters/FormToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - value
+              properties:
+                value:
+                  type: string
+                  minLength: 1
+                  description: Source label, such as a channel name; leading and trailing spaces are trimmed
+              additionalProperties: false
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExtendedAttribute'
+        '200':
+          description: The form already has a link with this value
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExtendedAttribute'
+        '400':
+          description: The body does not follow this document, `value` is blank once trimmed, or the token is not a form (a table or a quick payment page)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
+        '403':
+          description: 'Forbidden: the OAuth token lacks the required scope, or the caller does not hold the predefined admin role on the form (a custom role does not do)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '415':
+          description: The body is not `application/json`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  "/forms/{form_token}/extended_attributes/{id}":
+    delete:
+      tags:
+      - Forms
+      summary: Delete a source-tracking link
+      description: |
+        Deletes a source-tracking link from the form's list; entries keep their `x_field_1`. The link itself keeps working, and an entry submitted through it lists its value again. Takes the predefined admin role on the form (a custom role does not count; an account token needs none).
+        OAuth scope: forms
+      operationId: deleteExtendedAttribute
+      parameters:
+      - $ref: '#/components/parameters/FormToken'
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: The link's `id` from `GET /forms/{form_token}/extended_attributes`
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - id
+                properties:
+                  id:
+                    type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
+        '403':
+          description: 'Forbidden: the OAuth token lacks the required scope, or the caller does not hold the predefined admin role on the form (a custom role does not do)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: The form or the link does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   "/forms/{form_token}/cooperators":
     get:
       tags:
@@ -3168,6 +3280,210 @@ paths:
                 $ref: '#/components/schemas/Error'
         '404':
           description: The form cannot be found, or the user is not a cooperator on it
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  "/forms/{form_token}/cooperator_links":
+    get:
+      tags:
+      - Forms
+      summary: List a form's invite links
+      description: |
+        Returns the form's cooperator invite links: whoever accepts one joins the form with its role, as with the link invitation on the form's cooperation page.
+        OAuth scope: forms
+        - Takes the predefined admin role on the form (a custom role does not count; an account token needs none) and, on an Enterprise form, membership of its account.
+        - Links whose user_role is not external are listed only to an owner or admin of the form's account, and never to an OAuth token. Off an Enterprise plan, such a link still lets people join the form with its role but no longer makes them members of the account; DELETE closes it.
+      operationId: listFormCooperatorLinks
+      parameters:
+      - $ref: '#/components/parameters/FormToken'
+      responses:
+        '200':
+          description: List of invite links
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - count
+                - data
+                properties:
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CooperatorLink'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
+        '403':
+          description: The OAuth token lacks the forms scope, or the caller does not hold the predefined admin role on the form (a custom role does not count) or, on an Enterprise form, is not a member of its account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+      - Forms
+      summary: Create an invite link
+      description: |
+        Returns the form's invite link for the role and user_role, creating it when there is none, as picking them in the link invitation on the form's cooperation page does.
+        OAuth scope: forms
+        - Takes the predefined admin role on the form (a custom role does not count; an account token needs none) and, on an Enterprise form, membership of its account.
+        - A table has only the manager and data_viewer roles.
+        - A user_role other than external takes an owner or admin of the form's account, on an Enterprise plan; an OAuth token cannot ask for one.
+        - Links do not expire; DELETE /forms/{form_token}/cooperator_links/{token} closes one.
+      operationId: createFormCooperatorLink
+      parameters:
+      - $ref: '#/components/parameters/FormToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CooperatorLinkCreateInput'
+      responses:
+        '200':
+          description: The link the form already had for this role and user_role
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CooperatorLink'
+        '201':
+          description: The link created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CooperatorLink'
+        '400':
+          description: The role does not exist on a table, or user_role is not external and the form's account is not on an Enterprise plan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
+        '403':
+          description: The OAuth token lacks the forms scope, the caller does not hold the predefined admin role on the form (a custom role does not count) or, on an Enterprise form, is not a member of its account, or user_role is not external and the caller is not an owner or admin of the form's account or calls with an OAuth token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '415':
+          description: The body is not application/json
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  "/forms/{form_token}/cooperator_links/{token}":
+    parameters:
+    - $ref: '#/components/parameters/FormToken'
+    - name: token
+      in: path
+      required: true
+      schema:
+        type: string
+      description: The link's `token` from GET /forms/{form_token}/cooperator_links
+    delete:
+      tags:
+      - Forms
+      summary: Close an invite link
+      description: |
+        Deletes the invite link, so opening it no longer joins the form.
+        OAuth scope: forms
+        - Takes the predefined admin role on the form (a custom role does not count; an account token needs none) and, on an Enterprise form, membership of its account.
+      operationId: deleteFormCooperatorLink
+      responses:
+        '200':
+          description: Closed
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - token
+                properties:
+                  token:
+                    type: string
+                    description: Token of the link closed
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
+        '403':
+          description: The OAuth token lacks the forms scope, or the caller does not hold the predefined admin role on the form (a custom role does not count) or, on an Enterprise form, is not a member of its account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: The form cannot be found, or it has no invite link with this token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  "/forms/{form_token}/owner":
+    patch:
+      tags:
+      - Forms
+      summary: Transfer a form to another user
+      description: |
+        Makes another user the form's owner (creator), as transferring the form on its cooperation page does.
+        OAuth scope: forms
+        - Only the form's creator can transfer it; an account token acts as the account owner.
+        - On an Enterprise account the new owner must be an active member of the caller's account (GET /billing_account/users); otherwise a cooperator on the form (GET /forms/{form_token}/cooperators) or the caller's own user in another account they belong to.
+        - The new owner becomes a manager; the caller loses their own role on the form and keeps only a role a folder gives them.
+        - A new owner in another account gets the form without its payment, WeChat and authorized app settings, and paid features beyond their plan stop working.
+      operationId: transferForm
+      parameters:
+      - $ref: '#/components/parameters/FormToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FormOwnerUpdateInput'
+      responses:
+        '200':
+          description: The new owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FormOwner'
+        '400':
+          description: The user already owns the form, or cannot take it
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
+        '403':
+          description: The OAuth token lacks the forms scope, or the caller is not the form's creator
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '415':
+          description: The body is not application/json
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: The form failed validation and was not transferred
           content:
             application/json:
               schema:
@@ -6612,7 +6928,7 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '402':
-          $ref: '#/components/responses/PaymentRequired'
+          $ref: '#/components/responses/PluginPaymentRequired'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -6649,7 +6965,7 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '402':
-          $ref: '#/components/responses/PaymentRequired'
+          $ref: '#/components/responses/PluginPaymentRequired'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -6682,7 +6998,7 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '402':
-          $ref: '#/components/responses/PaymentRequired'
+          $ref: '#/components/responses/PluginPaymentRequired'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -6721,7 +7037,7 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '402':
-          $ref: '#/components/responses/PaymentRequired'
+          $ref: '#/components/responses/PluginPaymentRequired'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -6759,7 +7075,7 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '402':
-          $ref: '#/components/responses/PaymentRequired'
+          $ref: '#/components/responses/PluginPaymentRequired'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -7316,6 +7632,218 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           description: The artifact does not exist or is not the current user's
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  "/rooms":
+    get:
+      tags:
+      - Artifacts
+      summary: List rooms
+      operationId: listRooms
+      description: |
+        The current user's rooms in the current account (shared live spaces that pages declare in `gd-room`), the most recently changed first.
+        OAuth scope: artifacts
+        - Paging: `next` is a row offset; pass it back unchanged for the next page. 50 per page by default, `limit` changes it (at most 1000).
+      parameters:
+      - $ref: '#/components/parameters/PageLimit'
+      - $ref: '#/components/parameters/OffsetNext'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/EntriesSkip'
+      responses:
+        '200':
+          description: Room list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomListResponse'
+        '400':
+          description: An account access token has no user to list for, or the paging parameters are invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      tags:
+      - Artifacts
+      summary: Create a room
+      operationId: createRoom
+      description: |
+        Creates a room with its datasets; a page joins it by declaring the room's `token` in its `gd-room` block. Rules such as phases, votes or turns live in the page, not the room.
+        OAuth scope: artifacts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomInput'
+      responses:
+        '201':
+          description: The room
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+        '400':
+          description: The body is invalid, or an account access token has no user to create for
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          description: The name, datasets or variables are invalid; `errors` says what to change
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  "/rooms/{token}":
+    parameters:
+    - name: token
+      in: path
+      required: true
+      description: The room's `token`
+      schema:
+        type: string
+    get:
+      tags:
+      - Artifacts
+      summary: Show a room
+      operationId: getRoom
+      description: |
+        Returns the room with its datasets and shared variables; its items are listed at `/rooms/{token}/items`.
+        OAuth scope: artifacts
+      responses:
+        '200':
+          description: The room
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+        '400':
+          description: An account access token has no user the room belongs to
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: The room does not exist or is not the current user's
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    patch:
+      tags:
+      - Artifacts
+      summary: Change a room
+      operationId: updateRoom
+      description: |
+        Renames the room, replaces its datasets, merges its variables or changes its state; open pages reload it at once.
+        OAuth scope: artifacts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomUpdateInput'
+      responses:
+        '200':
+          description: The room after the change
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+        '400':
+          description: The body is invalid, or an account access token has no user the room belongs to
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: The room does not exist or is not the current user's
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: The name, datasets or variables are invalid; `errors` says what to change
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  "/rooms/{token}/items":
+    parameters:
+    - name: token
+      in: path
+      required: true
+      description: The room's `token`
+      schema:
+        type: string
+    get:
+      tags:
+      - Artifacts
+      summary: List a room's items
+      operationId: listRoomItems
+      description: |
+        Lists the items a room's pages show, oldest first; items of a private dataset that is not revealed yet are only counted in `hidden`, and anonymous datasets show no author.
+        OAuth scope: artifacts
+        - Paging: `next` is a row offset; pass it back unchanged for the next page. 50 per page by default, `limit` changes it (at most 1000).
+      parameters:
+      - name: dataset
+        in: query
+        required: false
+        description: Only items of this dataset
+        schema:
+          type: string
+      - $ref: '#/components/parameters/PageLimit'
+      - $ref: '#/components/parameters/OffsetNext'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/EntriesSkip'
+      responses:
+        '200':
+          description: Item list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomItemListResponse'
+        '400':
+          description: An account access token has no user the room belongs to, `dataset` is not one of the room's datasets, or the paging parameters are invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: The room does not exist or is not the current user's
           content:
             application/json:
               schema:
@@ -10334,7 +10862,7 @@ components:
       required: false
       description: |
         When true, each form field value in an entry becomes `{"label": "<field label>", "value": <original value>}`, saving a second read of the form structure.
-        System keys (such as `serial_number`, `creator_id`, `token`) and the exam / evaluation `<api_code>_extra_value` stay as they are. Defaults to false.
+        System keys (such as `serial_number`, `creator_id`, `token`) and the keys beside a value (the exam / evaluation `<api_code>_extra_value`; under 2026-11-12 also `<api_code>_other` and the like) stay as they are. Defaults to false.
       schema:
         type: boolean
         default: false
@@ -10672,6 +11200,14 @@ components:
             anyOf:
             - $ref: '#/components/schemas/Error'
             - $ref: '#/components/schemas/PaidFeatureRequired'
+    PluginPaymentRequired:
+      description: The plugin_required shape when the account has not bought the plugin or its plan cannot use plugins; the paid_feature_required shape when the plan does not include API v1
+      content:
+        application/json:
+          schema:
+            oneOf:
+            - $ref: '#/components/schemas/PaidFeatureRequired'
+            - $ref: '#/components/schemas/PluginRequired'
     EntryCreatePaymentRequired:
       description: The paid_feature_required shape when the plan does not include API v1 or the form uses paid features the account no longer has, or the account has used up its audio quota
       content:
@@ -10978,6 +11514,277 @@ components:
           - minute
           - second
           description: When the target is `DateTimeField`, the date precision the edit will use, so the preview matches the actual conversion; ignored otherwise
+    RoomListResponse:
+      type: object
+      required:
+      - total
+      - count
+      - data
+      - next
+      properties:
+        total:
+          type: integer
+          description: How many rooms the user has
+        count:
+          type: integer
+          description: How many are on this page
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Room'
+        next:
+          type:
+          - integer
+          - 'null'
+          description: The next page's row offset; null on the last page
+    Room:
+      type: object
+      required:
+      - token
+      - name
+      - state
+      - datasets
+      - vars_write
+      - vars
+      - max_participants
+      - max_items
+      - seq
+      - participants_count
+      - items_count
+      - created_at
+      - updated_at
+      properties:
+        token:
+          type: string
+          description: What a page's `gd-room` block names the room by
+        name:
+          type: string
+        state:
+          type: string
+          enum:
+          - open
+          - locked
+          - closed
+          description: "`locked` takes no new participants; `closed` is read-only, as is a room no one wrote to for 30 days"
+        datasets:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomDataset'
+        vars_write:
+          $ref: '#/components/schemas/RoomVarsWrite'
+        vars:
+          $ref: '#/components/schemas/RoomVars'
+        max_participants:
+          type: integer
+        max_items:
+          type: integer
+        seq:
+          type: integer
+          description: How many changes the room has had
+        participants_count:
+          type: integer
+          description: Participants not kicked out
+        items_count:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    RoomDataset:
+      type: object
+      required:
+      - name
+      - write
+      - private
+      - revealed
+      - anonymous
+      properties:
+        name:
+          type: string
+        write:
+          $ref: '#/components/schemas/RoomDatasetWrite'
+        private:
+          type: boolean
+          description: Until the owner reveals the dataset, only an item's author sees it; others see a count
+        revealed:
+          type: boolean
+          description: Whether the owner revealed this private dataset
+        anonymous:
+          type: boolean
+          description: Items are shown without their author
+    RoomDatasetInput:
+      type: object
+      required:
+      - name
+      properties:
+        name:
+          type: string
+          pattern: "^[a-z][a-z0-9_]{0,31}$"
+        write:
+          $ref: '#/components/schemas/RoomDatasetWrite'
+        private:
+          type: boolean
+          default: false
+          description: Until the owner reveals the dataset, only an item's author sees it; others see a count
+        anonymous:
+          type: boolean
+          default: false
+          description: Items are shown without their author
+    RoomDatasetWrite:
+      type: string
+      enum:
+      - everyone
+      - owner
+      default: everyone
+      description: Who may add items; an item is changed or deleted by its author or the owner
+    RoomVarsWrite:
+      type: string
+      enum:
+      - owner
+      - everyone
+      default: owner
+      description: Who may change the room's shared variables
+    RoomVars:
+      type: object
+      additionalProperties: true
+      description: Shared variables the room's pages read and write (at most 16 KB)
+    RoomInput:
+      type: object
+      required:
+      - name
+      - datasets
+      properties:
+        name:
+          type: string
+          maxLength: 50
+        datasets:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/RoomDatasetInput'
+        vars_write:
+          $ref: '#/components/schemas/RoomVarsWrite'
+        max_participants:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 200
+        max_items:
+          type: integer
+          minimum: 1
+          maximum: 2000
+          default: 2000
+        vars:
+          $ref: '#/components/schemas/RoomVars'
+    RoomUpdateInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 50
+        datasets:
+          type: array
+          minItems: 1
+          maxItems: 20
+          description: Replaces the datasets; a dataset that keeps its name keeps whether it was revealed
+          items:
+            $ref: '#/components/schemas/RoomDatasetInput'
+        vars_write:
+          $ref: '#/components/schemas/RoomVarsWrite'
+        max_participants:
+          type: integer
+          minimum: 1
+          maximum: 200
+        max_items:
+          type: integer
+          minimum: 1
+          maximum: 2000
+        vars:
+          type: object
+          additionalProperties: true
+          description: Merged into the room's variables; a null value removes that variable
+        state:
+          type: string
+          enum:
+          - open
+          - locked
+          - closed
+    RoomItemListResponse:
+      type: object
+      required:
+      - total
+      - count
+      - data
+      - hidden
+      - next
+      properties:
+        total:
+          type: integer
+        count:
+          type: integer
+        data:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - dataset
+            - data
+            - version
+            - author
+            - created_at
+            - updated_at
+            properties:
+              id:
+                type: string
+              dataset:
+                type: string
+              data:
+                type: object
+                additionalProperties: true
+              version:
+                type: integer
+              author:
+                type:
+                - object
+                - 'null'
+                required:
+                - id
+                - nickname
+                properties:
+                  id:
+                    type: string
+                  nickname:
+                    type: string
+                description: Null in anonymous datasets
+              created_at:
+                type: string
+                format: date-time
+              updated_at:
+                type: string
+                format: date-time
+        hidden:
+          type: object
+          additionalProperties:
+            type: integer
+          description: How many items each private dataset holds that are not revealed yet
+        next:
+          type:
+          - integer
+          - 'null'
+          description: The next page's row offset; null on the last page
+    RoomError:
+      allOf:
+      - $ref: '#/components/schemas/Error'
+      - type: object
+        properties:
+          errors:
+            type: array
+            items:
+              type: string
     Error:
       type: object
       required:
@@ -11046,6 +11853,63 @@ components:
         caller_can_purchase:
           type: boolean
           description: The caller can buy this VAS for the account
+    PluginRequired:
+      type: object
+      required:
+      - error_description
+      - error
+      - reason
+      - plugin
+      - plan_includes_plugin_center
+      - recommended_plan
+      - triable
+      - caller_can_purchase
+      properties:
+        error_description:
+          type: string
+        error:
+          type: string
+          enum:
+          - plugin_required
+        reason:
+          type: string
+          enum:
+          - not_purchased
+          - trial_ended
+          - plan_excludes_plugin_center
+          description: "`plan_excludes_plugin_center`: the account has the plugin (bought, gifted or in a package), but its plan no longer includes the plugin center; upgrade the plan to use it again (an upgrade to an enterprise plan also charges the plugin's enterprise price difference)"
+        plugin:
+          type: object
+          required:
+          - id
+          - code
+          - name
+          - price
+          properties:
+            id:
+              type: string
+              description: Plugin id; the plugin center page with its buy and trial buttons is `/apps/{id}` on the web app
+            code:
+              type: string
+            name:
+              type: string
+            price:
+              type: number
+              description: Price in yuan on the account's plan, or on `recommended_plan` when the account must upgrade first
+        plan_includes_plugin_center:
+          type: boolean
+          description: The account's plan can buy and use plugins; when false, upgrade to `recommended_plan` before buying (a trial needs no upgrade)
+        recommended_plan:
+          description: The lowest plan that includes the plugin center, when the account's plan does not
+          oneOf:
+          - $ref: '#/components/schemas/PlanSummary'
+          - type: 'null'
+        triable:
+          type: boolean
+          description: The caller can start the plugin's one-time trial in the plugin center
+        caller_can_purchase:
+          type: boolean
+          description: The caller can buy the plugin, or upgrade the plan, for the account
     PaidFeatureRequirement:
       type: object
       required:
@@ -11708,7 +12572,7 @@ components:
           description: Maximum quantity per entry
     ReservationItem:
       type: object
-      description: Form and table reads also give the item's settings, in the shape `ReservationItemInput` takes. A write replaces the whole list; an item matched to a current one (by `api_code`, else by name) keeps whether deleted entries give their places back, which a read does not give, and keeps its images when the write leaves `images` out. Time slot tables set up in the editor are not kept
+      description: Form and table reads also give the item's settings, in the shape `ReservationItemInput` takes. A write replaces the whole list; an item matched to a current one (by `api_code`, else by name) keeps its images when the write leaves `images` out. Time slot tables set up in the editor are not kept
       required:
       - name
       - value
@@ -11770,10 +12634,10 @@ components:
         | Field | Value |
         |---|---|
         | Single-line / multi-line text, name, mobile, email, phone, website, ID card | String |
-        | Single choice, drop-down, image single choice | Choice label (string) |
-        | Multiple choice, image multiple choice | Array of choice labels |
+        | Single choice, drop-down, image single choice | Choice label (string); "Other" text or extra text as `"label: text"` |
+        | Multiple choice, image multiple choice | Array of choice labels, each as above |
         | Cascading drop-down | `{"level_1": "...", "level_2": "..."}` |
-        | Number, rating, NPS, formula | Number (a rating may be a string) |
+        | Number, rating, NPS, formula | Number (a rating may be a string); a table number with a display format reads formatted, such as `"1,234.57"` |
         | Yes/No | Boolean |
         | Date | Beijing time (UTC+8) string formatted to the field's precision, e.g. `2021-09-23` |
         | Time | `HH:MM` or `HH:MM:SS` |
@@ -11783,7 +12647,7 @@ components:
         | Address | `{"province","city","district","street"}` |
         | Geolocation | `{"longitude","latitude","address"}` |
         | Goods | `[{"name","number","price","original_price","inventory","layout","spec"?}]` |
-        | Matrix fill-in / matrix scale | `[{"statement": "statement label", "dimensions": {"column name": value}}]` |
+        | Matrix fill-in / matrix scale | `[{"statement": "statement label", "dimensions": {"column name": value}}]`; a column holding several values reads them comma-joined |
         | Matrix single choice | `[{"statement": "statement label", "choice": "choice label"}]` (the multiple-choice style has a `choices` array) |
         | Table | `[{"column name": value}]` (one object per row, empty values omitted) |
         | Inline blanks | `{"<sub-field api_code>": "..."}` |
@@ -11793,7 +12657,18 @@ components:
         | Association (table) | Array of serial numbers of the linked entries in the associated table, e.g. `[1, 3]`; plus `<api_code>_related_entries`: `[{"serial_number": 1, "value": "..."}]`, where value is that entry's first-column value |
         | Lookup (table) | Array of the values its source column has in the linked entries, each shaped as that column's value |
         | Rollup (table) | Number, or a date for the max or min of a date column |
-        When the request has `include_labels=true`, form field values are wrapped as `{label, value}`.
+
+        A form field value can be written back (`EntryInput`) as it is read, except the ones below under 2013-07-03.
+        Under `Jinshuju-Version: 2026-11-12` these read the way `EntryInput` writes them instead:
+        - A choice with "Other" text or extra text: the label alone, with `<api_code>_other` / `<api_code>_extended_text` (`{"<choice api_code>": "text"}`) beside it.
+        - A mobile number taking international numbers: the number alone, with `<api_code>_intl_mobile_no_country_id` / `<api_code>_intl_mobile_no_country_code` beside it.
+        - Number: the stored number, without a display format; a whole number reads as an integer.
+        - Matrix fill-in: a column holding several values reads them as an array.
+        - Table and matrix fill-in columns read each value as above, with the keys beside it (`<column api_code>_other` and the like) in the row.
+        - A form association with several association keys: an array of the associated entry's values for those keys.
+        - A form association whose key values are all empty: the associated entry's id.
+
+        When the request has `include_labels=true`, form field values are wrapped as `{label, value}`; the keys beside a value stay as they are.
       required:
       - token
       - serial_number
@@ -11906,8 +12781,9 @@ components:
     EntryInput:
       type: object
       description: |
-        Field values for writing an entry, keyed by field api_code or api_code_alias. Unknown keys and non-writable fields (signature, formula) are ignored.
+        Field values for writing an entry, keyed by field api_code or api_code_alias. Unknown keys and non-writable fields (signature, formula; on update also audio) are ignored.
         Choice fields take the choice api_code or the choice label; see the table below for cascading drop-downs and choice extra text. Number fields accept a number or a numeric string.
+        An update takes back a value as an entry read returns it (`EntryData`).
         A value in another shape than the table gives (an object where text goes, an hour past 23, a cascade level not under the one above) is refused, not dropped.
 
         | Field | How to write |
@@ -11915,7 +12791,7 @@ components:
         | Single-line / multi-line text, name, mobile, email, phone, website, ID card | String |
         | Single choice, drop-down | `"choice api_code"` or `"choice label"`; extra text via `"<api_code>_extended_text": {"<choice>": "extra text"}`, "Other" text via `"<api_code>_other": "..."` |
         | Multiple choice | Array, items as above; a single choice may be sent alone |
-        | Image single choice / image multiple choice | Choice api_code (string / array) |
+        | Image single choice / image multiple choice | Choice api_code or label (string / array) |
         | Cascading drop-down | `{"level_1": "...", "level_2": "..."}` (api_code or label) |
         | Number, rating, NPS | Number |
         | Yes/No | Boolean |
@@ -11924,13 +12800,13 @@ components:
         | Address | `{"province","city","district","street"}` |
         | Geolocation | `{"longitude","latitude","address"}` |
         | File upload (multiple allowed) | Array; each item is one of: the id of an uploaded attachment; the download URL of an attachment already on this form (to keep it); `{"base64": "...", "file_name": "a.png", "content_type": "image/png"}` (≤ 5MB; `base64` may also be a data URI) |
-        | Goods | `[{"value": "goods item api_code", "number": 2, "specification": {"spec dimension": "option"}?}]` |
-        | Matrix fill-in / matrix scale | `{"<statement api_code>": {"<column api_code>": value}}` |
-        | Matrix single choice | `{"<statement api_code>": "choice api_code"}` |
-        | Table | `[{"<column api_code>": value}, ...]`; attachment columns are written like file upload |
+        | Goods | `[{"value": "goods item api_code", "number": 2, "specification": {"spec dimension": "option"}?}]`, or the items as read back (by `name`, with `spec`) |
+        | Matrix fill-in / matrix scale | `{"<statement api_code>": {"<column api_code>": value}}`, or `[{"statement", "dimensions"}]` as read back (by statement and column label) |
+        | Matrix single choice | `{"<statement api_code>": "choice api_code or label"}`, or `[{"statement", "choice"}]` as read back |
+        | Table | `[{"<column api_code or label>": value}, ...]`; attachment columns are written like file upload |
         | Inline blanks | `{"<sub-field api_code>": "..."}` |
-        | Ranking | Ordered array `["choice api_code", ...]` |
-        | Form association | token / id of the associated entry, or a display value matched by the association key (an array for multiple association keys) |
+        | Ranking | Ordered array `["choice api_code or label", ...]`, or `[{"rank", "choice"}]` as read back |
+        | Form association | token / id of the associated entry, or a display value matched by the association key (an array for multiple association keys); a value naming no entry is refused |
         | Reservation | `[{"api_code": "item", "scheduled_at": "2021-04-26", "end_at"?: "...", "number": 1}]` |
         | Color mark | `"color_mark": "color_1"`: a color's api_code or its zh-CN name: `color_1` (`浅黄色`), `color_2` (`浅绿色`), `color_3` (`浅粉色`), `color_4` (`浅米色`), `color_5` (`浅紫色`), `color_6` (`深黄色`), `color_7` (`深绿色`), `color_8` (`深粉色`), `color_9` (`深米色`), `color_10` (`深紫色`); `null` or `""` leaves the entry without a mark; any other value is refused (400, or that row's error in a batch) |
         | Mobile number taking international numbers | A mainland China number alone; a number of another country or region also needs `"<api_code>_intl_mobile_no_country_id"` (such as `"US"`) and `"<api_code>_intl_mobile_no_country_code"` (such as `"1"`) |
@@ -12466,6 +13342,11 @@ components:
           - 'null'
           maxLength: 50
           description: Text the fill page shows for the column's limits in place of the one it words from them; null for that worded one, an empty string to show none. Only a TextField / TextArea / NumberField / DateTimeField / IdCardField / AttachmentField column takes one; another takes only null
+        as_age:
+          type:
+          - boolean
+          - 'null'
+          description: Show the age, in whole years from the date to now, after the date; only a DateTimeField column takes it, another takes only null
     StatementInput:
       type: object
       title: StatementInput
@@ -12537,7 +13418,7 @@ components:
           description: Default quantity
         fixed_number:
           type: boolean
-          description: The quantity cannot be changed
+          description: Locks the quantity at predefined_number, which must then be 1 or more
         inventory:
           type:
           - integer
@@ -12756,11 +13637,14 @@ components:
         - Switching `entry_submit_mode` to `redirect`, or changing the saved `success_redirect_url` / `success_redirect_fields`, requires a plan that includes "Success redirect", or the request is refused with 400; writing back the values read is accepted. Any other `entry_submit_mode` clears the redirect URL and fields.
         - `submission_region_limited=true` requires a plan that includes "Submission region limit" and at least one item in `submission_regions`.
         - `merchant_account_id` (小金商户) cannot be bound together with `wxpay_account_id` / `alipay_account_id`; a newly passed payment account must belong to the current account. The request that binds a new one sets `payment_way` to `third_party` and turns `payment_expirable` on unless passed or already `false`; on an existing form, a request that binds no new account does not change them on its own. A form created with a non-empty `setting` starts with `payment_expirable` on unless it is passed.
-        - `notification_rules` replaces all notification rules created through the API as a whole (`[]` clears them); rules created in the desktop UI are not affected.
+        - Notification rules are set through `/forms/{form_token}/notification_rules`.
         - A `weixin_collect_way` change the settings page does not offer is refused with 400 and the reason, e.g. turning collecting off while WeChat red envelopes are on.
       properties:
         success_message:
           type: string
+        success_description:
+          type: string
+          description: Text under the success message, not shown while success_message_style is rich_text; an empty string hides it
         success_message_rich_text:
           type: string
         success_message_style:
@@ -12805,6 +13689,8 @@ components:
           description: Let the submitter edit that entry from the button; applies while show_entry_on_success is on. Turning it on needs a plan that includes `填写者修改已填数据`, otherwise 400
         show_serial_number_on_success:
           type: boolean
+        ending_actions_display_order:
+          $ref: '#/components/schemas/EndingActionsDisplayOrderInput'
         show_submit_again:
           type: boolean
         hide_login_and_signup:
@@ -12816,6 +13702,9 @@ components:
         show_form_when_unavailable:
           type: boolean
           description: Show the questions without a submit button while the form is not open yet or has stopped; otherwise show the not_open_hide_form text
+        show_progress:
+          type: boolean
+          description: Show the filler a progress bar across the pages of the form; a card layout form never shows it
         manually_close_rule:
           type:
           - object
@@ -12893,8 +13782,15 @@ components:
               items:
                 type: string
           additionalProperties: false
+        show_form_fill_frequency_limited:
+          type: boolean
+          description: Once fill_frequency stops a submitter, still show the questions without a submit button and wording.fill_frequency_limited_show_form; false shows only wording.fill_frequency_limited_hide_form. While fill_frequency limits by_fields on fields other than x_field_submitter_id and the account cannot keep such a form closed at the limit (the form opens before those fields are filled in), false is refused with 400 and a request that writes a non-empty fill_frequency without this key turns it true. A new form starts with false
         show_field_number:
           type: boolean
+          description: Number the fields on the fill page; one switch for the whole form
+        enable_smart_fill:
+          type: boolean
+          description: Let the filler fill the form from a pasted text or an image with AI, which uses the account's AI credits; true only on a `form` or `registry` scene form whose layout after the request is classic and never on a table, though a saved true is accepted when written back as read
         password_required:
           type: boolean
           description: When false, the server clears the password
@@ -12987,49 +13883,37 @@ components:
           description: Replaces all rules; parts join in order, and a custom code needs exactly one auto_count rule
           items:
             $ref: '#/components/schemas/GenCodeRuleInput'
-        notification_rules:
-          type: array
-          items:
-            $ref: '#/components/schemas/NotificationRuleInput'
         daily_repeat_close_rule:
           $ref: '#/components/schemas/DailyRepeatCloseRuleInput'
       additionalProperties: false
     FormWordingInput:
       type: object
-      description: Texts the form shows its submitters; an empty string restores the default text, omitted keys keep theirs
+      description: Texts the form shows its submitters; an empty string restores the default text, omitted keys keep theirs; a text sent back as read is taken even when it is longer than its limit, as some English default texts are
       properties:
         submit:
           type: string
-          maxLength: 10
-          description: Submit button
+          description: Submit button; at most 10 characters
         start:
           type: string
-          maxLength: 10
-          description: Start button on the welcome page of a card-layout form
+          description: Start button on the welcome page of a card-layout form; at most 10 characters
         submit_by_password:
           type: string
-          maxLength: 36
-          description: Prompt on the page asking for the access password
+          description: Prompt on the page asking for the access password; at most 36 characters
         view_result_by_password:
           type: string
-          maxLength: 36
-          description: Prompt on the page asking for the password of the published results
+          description: Prompt on the page asking for the password of the published results; at most 36 characters
         search_result_by_password:
           type: string
-          maxLength: 36
-          description: Prompt on the page asking for the password of the public query page
+          description: Prompt on the page asking for the password of the public query page; at most 36 characters
         region_limited:
           type: string
-          maxLength: 40
-          description: Shown to a submitter outside the allowed regions
+          description: Shown to a submitter outside the allowed regions; at most 40 characters
         already_closed:
           type: string
-          maxLength: 40
-          description: Shown on the respondent's my-entries page after the form stops accepting entries
+          description: Shown on the respondent's my-entries page after the form stops accepting entries; at most 40 characters
         not_open:
           type: string
-          maxLength: 40
-          description: Shown on the respondent's my-entries page before the form opens
+          description: Shown on the respondent's my-entries page before the form opens; at most 40 characters
         not_open_show_form:
           type: string
           description: Rich text shown while the form cannot be filled in (not open yet or stopped) and `show_form_when_unavailable` is on; at most 40 characters of text, an inserted open / close time counting as 20 and a countdown as 10; embedded iframe domains must be on the allowlist
@@ -13038,8 +13922,7 @@ components:
           description: Rich text shown while the form cannot be filled in (not open yet or stopped) and `show_form_when_unavailable` is off; at most 10000 characters of text, counted as in not_open_show_form; embedded iframe domains must be on the allowlist
         fill_frequency_limited:
           type: string
-          maxLength: 40
-          description: Shown once the submitter reaches the fill frequency limit when the matching text below is empty
+          description: Shown once the submitter reaches the fill frequency limit when the matching text below is empty; at most 40 characters
         fill_frequency_limited_show_form:
           type: string
           description: Rich text shown at the fill frequency limit when the form stays visible; at most 40 characters of text; embedded iframe domains must be on the allowlist
@@ -13158,37 +14041,6 @@ components:
           - monthly
           default: none
           description: When the count restarts; omitted sets none even if the rule had another, and changing it restarts the count
-    NotificationRuleInput:
-      type: object
-      required:
-      - approach
-      - url
-      properties:
-        approach:
-          type: string
-          enum:
-          - WXWORK
-          - DING_TALK
-          - WEBHOOK
-          description: Notification channel (case-insensitive)
-        url:
-          type: string
-          format: uri
-          description: Bot / webhook URL
-        content:
-          type: string
-          description: Notification content template
-        trigger_scope:
-          type: string
-          default: all_new
-        mentioned_mobile_list:
-          type: array
-          items:
-            type: string
-        enabled:
-          type: boolean
-          default: true
-      additionalProperties: false
     NotificationRuleScopeCondition:
       type: object
       description: A condition an entry must match; conditions sharing a `group_index` must all hold, different groups are alternatives
@@ -13910,7 +14762,7 @@ components:
           minItems: 1
           items:
             $ref: '#/components/schemas/WidgetButtonItemInput'
-          description: Replaces the whole list; a button at the position of an existing one keeps its style and qrcode images
+          description: Replaces the whole list; what a button leaves out of its style and QR code image comes from the existing button at its position, or at its place in the list when it gives none
         segments:
           type: array
           minItems: 1
@@ -13929,10 +14781,20 @@ components:
           items:
             type: string
           description: 'Replaces the masked display fields: api_code of the display fields whose values are masked where the form shows the matched record, e.g. 138****1234; each is one of the display fields (display_field_api_codes, when sent along) and has a value to mask: a mobile, email, name, ID card or telephone field, or a table or matrix holding one; [] unmasks them all'
+        prompts:
+          type: object
+          additionalProperties:
+            type:
+            - string
+            - 'null'
+          description: 'FormAssociation: replaces the prompts. Text each association key field shows before a record is picked, keyed by its api_code (one of associated_field_api_codes), e.g. {"field_1": "Pick your name"}; a key field left out, or given null or an empty string, shows the default. A new associated_form_token clears them unless they are given along'
+        sms_verification:
+          type: boolean
+          description: 'MobileField: Verify the number by SMS (this also turns on the image captcha). FormAssociation: The filler confirms the picked record with a code sent by SMS to its mobile number. Needs exactly one MobileField among associated_field_api_codes and no x_field_weixin_openid, whose record the fill page finds without a code input, and is turned off when the keys no longer allow it. The fill page asks for the code only while the form has an SMS signature, which verification_sms_signature_id of the form setting picks, null for the default one, and only for a mainland China number: when that MobileField takes international numbers, a record with another number is picked without a code'
         init_row_length:
           type: integer
           minimum: 1
-          description: 'TableField: number of rows the grid starts with'
+          description: 'TableField: number of rows the grid starts with, read back as at most maximum_length. Sent with maximum_length, both as read, it keeps the rows the field has, so a field written back as read changes nothing; sent alone or with another maximum_length, it is taken as given'
         widget_images:
           type: array
           items:
@@ -14033,13 +14895,13 @@ components:
           - integer
           - 'null'
           minimum: 0
-          description: Minimum number of characters on a TextField (up to 300) or TextArea (up to 10000; the limit skips line breaks, the cap on an answer does not) or NameField (up to 300), or of choices on a multiple choice, ranking (up to its number of choices) or multiple-style LikertField (per statement)
+          description: Minimum number of characters on a TextField (up to 300) or TextArea (up to 10000; the limit skips line breaks, the cap on an answer does not) or NameField (up to 300), or of choices on a multiple choice, ranking (up to its number of choices) or multiple-style LikertField (per statement), or of rows on a TableField (1 to 100)
         maximum_length:
           type:
           - integer
           - 'null'
           minimum: 0
-          description: Maximum number of characters on a TextField (up to 300) or TextArea (up to 10000; the limit skips line breaks, the cap on an answer does not) or NameField (up to 300), or of choices on a multiple choice, ranking or multiple-style LikertField (per statement); 0 means no limit, except on a LikertField
+          description: Maximum number of characters on a TextField (up to 300) or TextArea (up to 10000; the limit skips line breaks, the cap on an answer does not) or NameField (up to 300), or of choices on a multiple choice, ranking or multiple-style LikertField (per statement), or of rows on a TableField (1 to 100); 0 means no limit, except on a LikertField or TableField
         with_exclusive_choice:
           type: boolean
           description: 'Exclusive choices: a filler who picks one of exclusive_choice_api_codes, such as `以上都没有`, cannot pick any other choice. Needs a non-empty exclusive_choice_api_codes, and cannot go with a minimum_length above 1'
@@ -14055,7 +14917,7 @@ components:
           maxLength: 50
           description: Text the fill page shows for the limits of the field, such as its number of characters, choices or files, its range or its dates, in place of the one it words from them; null for that worded one, an empty string to show none. Leading and trailing spaces are trimmed. Like the form editor, a change to the limits or the type resets it to null, unless the same request gives a different limit_hint
         predefined_value:
-          description: 'Default value: a string for text fields, a link starting with http:// or https:// for LinkField, a mainland China mobile number for MobileField, a number with no more decimal places than precision for NumberField, a date string matching the precision or today / yesterday / tomorrow for DateTimeField, an {"hour", "minute", "second"} object for TimeField (hour 0-23, minute and second 0-59), an address object for AddressField'
+          description: 'Default value: a string for text fields, a link starting with http:// or https:// for LinkField, a mainland China mobile number for MobileField, a number with no more decimal places than precision for NumberField, a date string matching the precision, today, yesterday, tomorrow, before_N or after_N for DateTimeField (N being a whole number from 1 to 2147483647 with no leading zero, in months on a month precision, days on day, hours on minute or second), an {"hour", "minute", "second"} object for TimeField (hour 0-23, minute and second 0-59), an address object for AddressField'
         placeholder:
           type:
           - string
@@ -14101,9 +14963,6 @@ components:
           - 'null'
           maxLength: 1215
           description: Regex checked when format_validation_type is custom_regex_format, between slashes with optional flags i, m or x, e.g. /^0{3}\d{4}$/
-        sms_verification:
-          type: boolean
-          description: Verify the number by SMS (this also turns on the image captcha)
         min_age:
           type:
           - integer
@@ -14118,7 +14977,7 @@ components:
           type:
           - number
           - 'null'
-          description: Minimum value, inclusive
+          description: 'NumberField: minimum value, inclusive. MatrixScaleField: a whole number from 0 to 2147483647, except a number the field already has, the number labelling the first point of the scale, one more on each point after it; answers are still stored as 1 to rating_max. null for none, which the fill page shows as 1'
         range_max:
           type:
           - number
@@ -14136,7 +14995,7 @@ components:
             - minute
             - second
           - type: 'null'
-          description: Decimal places of a form's NumberField / FormulaField, refused on a table column, which takes display_precision; a precision value for DateTimeField
+          description: Decimal places of a form's NumberField / FormulaField, refused on a table column, which takes display_precision; a precision value for DateTimeField. As in the form editor, a change to a precision that counts before_N / after_N in another unit (months, days or hours) clears each before_N / after_N in predefined_value, start_date or end_date that the request does not give again
         display_precision:
           type:
           - integer
@@ -14182,12 +15041,15 @@ components:
           type:
           - string
           - 'null'
-          description: 'Earliest date a filler can pick: a date in the format of the field''s precision (2026-12-01 for day, 2026-12 for month, 2026-12-01 09:30 for minute), or one counted from the day of filling: today, yesterday, tomorrow, after_N or before_N, N being days (months on a month precision, hours on minute or second). tomorrow leaves only the days after today; null removes the limit'
+          description: 'Earliest date a filler can pick: a date in the format of the field''s precision (2026-12-01 for day, 2026-12 for month, 2026-12-01 09:30 for minute), or one counted from the day of filling: today, yesterday, tomorrow, after_N or before_N, N being a whole number from 1 to 2147483647 with no leading zero, in months on a month precision, days on day, hours on minute or second. tomorrow leaves only the days after today; null removes the limit'
         end_date:
           type:
           - string
           - 'null'
           description: Latest date a filler can pick, written like start_date and not earlier than it; null removes the limit. A predefined_value must fall between the two
+        as_age:
+          type: boolean
+          description: Show the age, in whole years from the date to now, after the date wherever the web app shows an answer; entry values the API returns stay the plain date. A column of a table (kind table) takes none
         changeable:
           type:
           - object
@@ -14308,22 +15170,20 @@ components:
           type:
           - string
           - 'null'
-          maxLength: 20
-          description: Text shown at the lowest rating
+          description: Text shown at the lowest rating, up to 20 characters except a text the field already has
         maximum_ratings_display_text:
           type:
           - string
           - 'null'
-          maxLength: 20
-          description: Text shown at the highest rating
+          description: Text shown at the highest rating, up to 20 characters except a text the field already has
         rating_type:
           type:
           - string
           - 'null'
-          description: 'Rating icon of a RatingField: star, happy, heart, thumb; null resets it to star, and the icon it has is taken as no change. A form with the beautiform look, which a form created through the CLI, MCP or Jiri has, draws no thumb and refuses it. On a MatrixScaleField it is not writable, so a write may only repeat the current value'
+          description: 'Rating icon of a RatingField or MatrixScaleField: star, happy, heart, thumb; null resets it to star, and the icon it has is taken as no change, so a field read with no icon (null) and sent back keeps none. A form with the beautiform look, which a form created through the CLI, MCP or Jiri has, draws no thumb and refuses it'
         include_second:
           type: boolean
-          description: Include seconds
+          description: Include seconds. As in the form editor, switching it on sets the second of a default time the field keeps to 0, and switching it off drops that second; a predefined_value given in the same request is taken as it is
         max_duration:
           type:
           - integer
@@ -14367,7 +15227,7 @@ components:
           type:
           - string
           - 'null'
-          description: The formula, calling only the functions in x-functions; an existing field is named by api_code and a field created in the same request as $(cid), e.g. IF(FIND("overdue", field_3) > 0, $(price) * $(qty), 0); used instead of formula_display when both are given
+          description: The formula, calling only the functions in x-functions; an existing field is named by api_code and a field created in the same request as $(cid); on exam and evaluation forms exam_score names the total score, outside table and matrix dimensions; e.g. IF(FIND("overdue", field_3) > 0, $(price) * $(qty), 0); used instead of formula_display when both are given
           x-functions:
             $ref: '#/components/schemas/FormulaFunction'
         formula_display:
@@ -14562,11 +15422,6 @@ components:
         entries_number_visible:
           type: boolean
           description: Show the submission count
-        highlight_color:
-          type:
-          - string
-          - 'null'
-          description: Highlight colour; not writable, so a write may only repeat the current value
       allOf:
       - description: display_as_percentage and thousands_separator cannot both be true
         not:
@@ -14689,7 +15544,7 @@ components:
       additionalProperties: false
     FieldRuleOperations:
       type: object
-      description: Incremental field display rule operations; `remove` / `update` target a rule by the 0-based `index` that `GET /forms/{form_token}/field_rules` returns; the same index cannot be both removed and updated. `add` returns 400 on an exam or evaluation with random questions on
+      description: Incremental field display rule operations; `remove` / `update` target a rule by the 0-based `index` that `GET /forms/{form_token}/field_rules` returns, every index in one request refers to the list before it, and `add` appends at the end; the same index cannot be both removed and updated. `add` returns 400 on an exam or evaluation with random questions on
       properties:
         add:
           type: array
@@ -14714,7 +15569,7 @@ components:
           type: array
           items:
             type: string
-          description: api_codes of the affected fields; may be omitted when `targets_display_mode=abort`
+          description: api_codes of the affected fields; empty or omitted when `targets_display_mode=abort`
         targets_display_mode:
           type: string
           enum:
@@ -14734,7 +15589,7 @@ components:
       additionalProperties: false
     RedirectRuleOperations:
       type: object
-      description: Incremental redirect rule operations; `remove` / `update` target a rule by the 0-based `index` that `GET /forms/{form_token}/redirect_rules` returns; the same index cannot be both removed and updated. `add` / `update` need a plan with the `field_redirect_rules` feature; `add` returns 400 on an exam or evaluation with random questions on
+      description: Incremental redirect rule operations; `remove` / `update` target a rule by the 0-based `index` that `GET /forms/{form_token}/redirect_rules` returns, every index in one request refers to the list before it, and `add` appends at the end; the same index cannot be both removed and updated. `add` / `update` need a plan with the `field_redirect_rules` feature; `add` returns 400 on an exam or evaluation with random questions on
       properties:
         add:
           type: array
@@ -14773,11 +15628,10 @@ components:
       type: object
       required:
       - trigger
-      - value
       properties:
         trigger:
           type: string
-          description: api_code of the trigger field
+          description: api_code of the trigger field. An associated or display field of a form association is named `<association api_code>_associated_<its api_code in the associated form>`, e.g. `field_1_associated_field_2`; it can be a trigger when a field of its type can, and takes the comparators and choices of that field in the associated form. The form association itself cannot be a trigger
         comparator:
           type: string
           description: Comparator, defaults to the first one the field supports; an unsupported one returns 400 listing the available comparators
@@ -14790,7 +15644,7 @@ components:
             type:
             - string
             - number
-          description: 'Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between'
+          description: 'Required. Value to compare with: a choice value or an array of them (on a cascading drop-down, a first-level choice, or the api_code of a deeper one together with parent_choices), a text for like / not_like, [low, high] for between'
         parent_choices:
           type: array
           items:
@@ -15016,6 +15870,7 @@ components:
       description: Form settings (the response of GET /forms/{form_token}/setting)
       required:
       - success_message
+      - success_description
       - success_message_rich_text
       - success_message_style
       - entry_submit_mode
@@ -15025,12 +15880,14 @@ components:
       - show_entry_on_success_button_text
       - edit_entry_on_success
       - show_serial_number_on_success
+      - ending_actions_display_order
       - show_submit_again
       - hide_login_and_signup
       - show_close_count_down
       - show_form_when_unavailable
       - show_progress
       - show_field_number
+      - enable_smart_fill
       - open_entry_action
       - open_entry_message
       - open_entry_cancel_reservation
@@ -15038,6 +15895,7 @@ components:
       - by_time_range_close_rule
       - by_entries_close_rule
       - fill_frequency
+      - show_form_fill_frequency_limited
       - password_required
       - access_password
       - allowed_audience
@@ -15068,6 +15926,9 @@ components:
           - string
           - 'null'
           description: Success message (plain text)
+        success_description:
+          type: string
+          description: Text under the success message, not shown while success_message_style is rich_text
         success_message_rich_text:
           type:
           - string
@@ -15118,6 +15979,45 @@ components:
           type:
           - boolean
           - 'null'
+        ending_actions_display_order:
+          type: object
+          description: Order of the blocks on each after-submission page; [] or blocks not listed follow the default order
+          required:
+          - show_message_page
+          - show_exam_score
+          - show_evaluation_reports
+          properties:
+            show_message_page:
+              type: array
+              description: The success page (entry_submit_mode show_message)
+              items:
+                type: string
+                enum:
+                - success_message
+                - serial_number
+                - filled_entry
+                - fill_again
+                - login_button
+                - gen_code
+                - certificate
+            show_exam_score:
+              type: array
+              description: The exam score page (entry_submit_mode exam_score)
+              items:
+                type: string
+                enum:
+                - exam_info
+                - exam_filled_entry
+                - gen_code
+                - certificate
+            show_evaluation_reports:
+              type: array
+              description: The evaluation report page (entry_submit_mode reports)
+              items:
+                type: string
+                enum:
+                - reports
+                - radar_chart
         show_submit_again:
           type:
           - boolean
@@ -15139,10 +16039,13 @@ components:
           description: Show the questions without a submit button while the form is not open yet or has stopped
         show_progress:
           type: boolean
-          description: Show the filler a progress bar across the pages of the form
+          description: Show the filler a progress bar across the pages of the form; a card layout form never shows it
         show_field_number:
           type: boolean
-          description: Number the fields on the fill page; one switch for the whole form, which the form editor also offers in each field's settings
+          description: Number the fields on the fill page; one switch for the whole form
+        enable_smart_fill:
+          type: boolean
+          description: Let the filler fill the form from a pasted text or an image with AI
         open_entry_action:
           type: string
           enum:
@@ -15199,6 +16102,9 @@ components:
           oneOf:
           - type: 'null'
           - $ref: '#/components/schemas/FormFillFrequency'
+        show_form_fill_frequency_limited:
+          type: boolean
+          description: Once fill_frequency stops a submitter, still show the questions without a submit button and wording.fill_frequency_limited_show_form; false shows only wording.fill_frequency_limited_hide_form
         password_required:
           type:
           - boolean
@@ -15325,7 +16231,6 @@ components:
           - search_result_by_password
           - region_limited
           - already_closed
-          - already_closed_rich_text
           - not_open
           - not_open_show_form
           - not_open_hide_form
@@ -15347,9 +16252,6 @@ components:
               type: string
             already_closed:
               type: string
-            already_closed_rich_text:
-              type: string
-              description: Rich-text closed message kept from an earlier editor; the fill page does not show it and it cannot be written
             not_open:
               type: string
             not_open_show_form:
@@ -15484,6 +16386,45 @@ components:
           type: string
           description: The `attachment_id` of your own image_type=weixin_share_icon upload, to use as a custom icon; needs `customized_weixin_thumbnail` in the plan
       additionalProperties: false
+    EndingActionsDisplayOrderInput:
+      type: object
+      description: Order of the blocks on each after-submission page; replaces the stored order, so send all three pages as read to change one. A page left out or [] goes back to the default order, and blocks not listed follow it
+      properties:
+        show_message_page:
+          type: array
+          description: The success page (entry_submit_mode show_message)
+          uniqueItems: true
+          items:
+            type: string
+            enum:
+            - success_message
+            - serial_number
+            - filled_entry
+            - fill_again
+            - login_button
+            - gen_code
+            - certificate
+        show_exam_score:
+          type: array
+          description: The exam score page (entry_submit_mode exam_score)
+          uniqueItems: true
+          items:
+            type: string
+            enum:
+            - exam_info
+            - exam_filled_entry
+            - gen_code
+            - certificate
+        show_evaluation_reports:
+          type: array
+          description: The evaluation report page (entry_submit_mode reports)
+          uniqueItems: true
+          items:
+            type: string
+            enum:
+            - reports
+            - radar_chart
+      additionalProperties: false
     FormSettingInput:
       type: object
       description: Request body of PATCH /forms/{form_token}/setting; only the keys present are written
@@ -15491,6 +16432,9 @@ components:
         success_message:
           type: string
           maxLength: 2000
+        success_description:
+          type: string
+          description: Text under the success message, not shown while success_message_style is rich_text; an empty string hides it
         success_message_rich_text:
           type: string
           description: Rich text; embedded iframe domains must be on the allowlist
@@ -15532,6 +16476,8 @@ components:
           type: boolean
         show_serial_number_on_success:
           type: boolean
+        ending_actions_display_order:
+          $ref: '#/components/schemas/EndingActionsDisplayOrderInput'
         show_submit_again:
           type: boolean
         hide_login_and_signup:
@@ -15545,10 +16491,13 @@ components:
           description: Show the questions without a submit button while the form is not open yet or has stopped
         show_field_number:
           type: boolean
-          description: Number the fields on the fill page; one switch for the whole form, which the form editor also offers in each field's settings
+          description: Number the fields on the fill page; one switch for the whole form
         show_progress:
           type: boolean
-          description: Show the filler a progress bar across the pages of the form
+          description: Show the filler a progress bar across the pages of the form; a card layout form never shows it
+        enable_smart_fill:
+          type: boolean
+          description: Let the filler fill the form from a pasted text or an image with AI, which uses the account's AI credits; true only on a `form` or `registry` scene form whose layout after the request is classic and never on a table, though a saved true is accepted when written back as read
         password_required:
           type: boolean
           description: When true, access_password is required as well; when false, the server clears the password
@@ -15653,6 +16602,9 @@ components:
             $ref: '#/components/schemas/GenCodeRuleInput'
         fill_frequency:
           $ref: '#/components/schemas/FormFillFrequencyInput'
+        show_form_fill_frequency_limited:
+          type: boolean
+          description: Once fill_frequency stops a submitter, still show the questions without a submit button and wording.fill_frequency_limited_show_form; false shows only wording.fill_frequency_limited_hide_form. While fill_frequency limits by_fields on fields other than x_field_submitter_id and the account cannot keep such a form closed at the limit (the form opens before those fields are filled in), false is refused with 400 and a request that writes a non-empty fill_frequency without this key turns it true.
         wording:
           $ref: '#/components/schemas/FormWordingInput'
         weixin_share:
@@ -15703,7 +16655,7 @@ components:
           description: 0-based position, used by PATCH /forms/{form_token} to update or remove the rule
         targets:
           type: array
-          description: api_codes of the controlled fields; always ["DYNAMIC_TARGETS"] when targets_display_mode is abort
+          description: api_codes of the controlled fields; empty when targets_display_mode is abort
           items:
             type: string
         targets_display_mode:
@@ -15762,7 +16714,7 @@ components:
           description: On a cascading drop-down, the api_codes of the choices above `value`, from the first level; empty otherwise
         trigger:
           type: string
-          description: api_code of the trigger field
+          description: api_code of the trigger field; `<association api_code>_associated_<api_code>` is an associated or display field of a form association, and the choice api_codes in `value` are then those of that field in the associated form
         comparator:
           type: string
           enum:
@@ -15777,11 +16729,14 @@ components:
     ExtendedAttribute:
       type: object
       required:
+      - id
       - value
       - url
       - cname
       - created_at
       properties:
+        id:
+          type: string
         value:
           type: string
           description: Extended attribute value
@@ -17061,6 +18016,28 @@ components:
           - data_viewer
           description: 'Role for every user added: manager administers the form, data_maintainer adds, reads, edits, deletes and exports entries, data_viewer reads and exports them'
       additionalProperties: false
+    FormOwnerUpdateInput:
+      type: object
+      required:
+      - user_id
+      properties:
+        user_id:
+          type: string
+          pattern: "^[0-9a-f]{24}$"
+          description: Id of the user to make the owner
+      additionalProperties: false
+    FormOwner:
+      type: object
+      required:
+      - user_id
+      - name
+      properties:
+        user_id:
+          type: string
+          description: User id
+        name:
+          type: string
+          description: User display name
     CooperatorUpdateInput:
       type: object
       required:
@@ -17073,6 +18050,59 @@ components:
           - data_maintainer
           - data_viewer
           description: 'The new role: manager administers the form, data_maintainer adds, reads, edits, deletes and exports entries, data_viewer reads and exports them; an outside cooperator on an Enterprise form keeps whatever export and messaging rights the cooperation page gave them'
+      additionalProperties: false
+    CooperatorLink:
+      type: object
+      required:
+      - token
+      - url
+      - role
+      - role_name
+      - user_role
+      properties:
+        token:
+          type: string
+          description: Link token
+        url:
+          type: string
+          description: The invite link to share
+        role:
+          type:
+          - string
+          - 'null'
+          description: Predefined role whoever joins gets (manager, data_maintainer or data_viewer); null for a custom role picked on the cooperation page, which only members of the form's account can join with
+        role_name:
+          type: string
+          description: Display name of that role
+        user_role:
+          type: string
+          enum:
+          - external
+          - admin
+          - worker
+          - outworker
+          description: What someone from outside the form's account becomes on joining an Enterprise form; external makes them an outside cooperator, the others add them to the form's account with that account role
+    CooperatorLinkCreateInput:
+      type: object
+      required:
+      - role
+      properties:
+        role:
+          type: string
+          enum:
+          - manager
+          - data_maintainer
+          - data_viewer
+          description: 'Role for whoever joins: manager administers the form, data_maintainer adds, reads, edits, deletes and exports entries, data_viewer reads and exports them; an outside cooperator who joins an Enterprise form exports or sends messages only once the cooperation page allows it'
+        user_role:
+          type: string
+          enum:
+          - external
+          - admin
+          - worker
+          - outworker
+          default: external
+          description: What someone from outside the form's account becomes on joining; external makes them an outside cooperator, the others add them to the form's account with that account role
       additionalProperties: false
     FormWeixinOauthSessionInput:
       type: object
@@ -17160,7 +18190,7 @@ components:
               - text
               - image
               - carousel
-              description: When omitted, follows what is passed with it, `image` for a header image and `carousel` for `carousel_images`. `text` only on a header that already is `text`, as read back; neither the web editor nor the fill page shows header text, so a header cannot be switched to it
+              description: When omitted, follows what is passed with it, `image` for a header image and `carousel` for `carousel_images`. `text` only on a header that already is `text`, as read back; neither the web editor nor the fill page shows header text, so a header cannot be switched to it. Setting `type` to `none` alone hides the header and keeps its image and carousel, so `has_header_image` stays true when the header had an image
             text:
               type: string
               description: Only the text the header already has, which then stays as it is; neither the web editor nor the fill page shows header text, so any other is refused
@@ -17179,9 +18209,8 @@ components:
               description: Base64-encoded header image; takes precedence over header_image_url
             carousel_images:
               type: array
-              minItems: 1
               maxItems: 5
-              description: Carousel images; replaced as a whole and shown in array order
+              description: Carousel images; replaced as a whole and shown in array order. An empty list is refused; to stop showing the carousel, leave it out and set `type` to `none` or `image`
               items:
                 type: object
                 description: Provide one of image_url / attachment_id; given both, as read back, attachment_id is used and the image is kept as it is
@@ -17196,7 +18225,7 @@ components:
               type:
               - string
               - 'null'
-              description: The same images `carousel_images[].attachment_id` takes; a slide uploaded as image_type carousel is copied into a new header image, and the carousel keeps the slide. A carousel the web editor saved as just the header image follows it. An empty string removes the current header image. Lowest priority
+              description: The same images `carousel_images[].attachment_id` takes; a slide uploaded as image_type carousel is copied into a new header image, and the carousel keeps the slide. A carousel the web editor saved as just the header image follows it. An empty string removes the current header image; pass `type` with it (e.g. `none`), or the header switches back to `image`. Lowest priority
           additionalProperties: false
         typography:
           type: object
@@ -17243,6 +18272,9 @@ components:
               $ref: '#/components/schemas/ThemeTextStyleInput'
             choice_style:
               $ref: '#/components/schemas/ThemeTextStyleInput'
+            show_part_description:
+              type: boolean
+              description: Folds a long form description, with a button to unfold it
           additionalProperties: false
         form_container:
           type: object
@@ -17269,12 +18301,43 @@ components:
           additionalProperties: false
         submit_button:
           type: object
-          description: Buttons; color and font size apply to every button on the form. The submit button's text is set through the form setting's `wording.submit`
+          description: Buttons; color, font and border apply to every button on the form, alignment, fixed_to_bottom_in_mobile and hidden to the submit button. The submit button's text is set through the form setting's `wording.submit`
           properties:
             color:
               $ref: '#/components/schemas/ThemeColor'
             font_size:
               $ref: '#/components/schemas/ThemeFontSize'
+            font_family:
+              $ref: '#/components/schemas/ThemeFontFamily'
+            font_weight:
+              type: string
+              enum:
+              - normal
+              - bold
+            border_color:
+              $ref: '#/components/schemas/ThemeColor'
+            border_width:
+              type: string
+              enum:
+              - '0'
+              - 0px
+              - 1px
+              - 2px
+              - 3px
+              - 4px
+              - 5px
+            alignment:
+              type: string
+              enum:
+              - left
+              - center
+              - right
+            fixed_to_bottom_in_mobile:
+              type: boolean
+              description: Keeps the submit button at the bottom of the screen on phones; shows only on a classic-layout form
+            hidden:
+              type: boolean
+              description: Hides the submit button; turning it on takes a plan with the paid feature `theme_submit_btn_hidden`
           additionalProperties: false
         generate_header_image:
           type: object
@@ -17399,6 +18462,7 @@ components:
               - 'null'
             has_header_image:
               type: boolean
+              description: Whether the header holds an image; a header of type `none` keeps its image, so this can be true while the fill page shows no header
             header_image_url:
               type:
               - string
@@ -17430,6 +18494,8 @@ components:
               type:
               - string
               - 'null'
+            show_part_description:
+              type: boolean
         form_container:
           type: object
           properties:
@@ -17464,6 +18530,23 @@ components:
             font_size:
               type: string
               description: In px; left out when unset, or when the button has a size `submit_button.font_size` does not take
+            font_family:
+              type: string
+              description: Left out when unset, as are font_weight, border_color and border_width
+            font_weight:
+              type: string
+            border_color:
+              type: string
+            border_width:
+              type: string
+            alignment:
+              type: string
+              enum:
+              - left
+              - center
+              - right
+            fixed_to_bottom_in_mobile:
+              type: boolean
             shadow:
               type: boolean
             hidden:
@@ -20944,7 +22027,7 @@ components:
           type:
           - string
           - 'null'
-          description: Default value
+          description: 'Default date: one in the format of the field''s precision (2026-12-01 for day, 2026-12 for month, 2026-12-01 09:30 for minute), today for the date or time of filling, yesterday or tomorrow, or before_N / after_N counted back or on from it, N being a whole number from 1 to 2147483647 with no leading zero, in months on a month precision, days on day, hours on minute or second'
         precision:
           type:
           - string
@@ -20955,17 +22038,20 @@ components:
           - minute
           - second
           -
-          description: Date precision; day by default
+          description: Date precision; day by default. As in the form editor, a change to a precision that counts before_N / after_N in another unit (months, days or hours) clears each before_N / after_N in predefined_value, start_date or end_date that the request does not give again
         start_date:
           type:
           - string
           - 'null'
-          description: 'Earliest date a filler can pick: a date in the format of the field''s precision (2026-12-01 for day, 2026-12 for month, 2026-12-01 09:30 for minute), or one counted from the day of filling: today, yesterday, tomorrow, after_N or before_N, N being days (months on a month precision, hours on minute or second). tomorrow leaves only the days after today; null removes the limit'
+          description: 'Earliest date a filler can pick: a date in the format of the field''s precision (2026-12-01 for day, 2026-12 for month, 2026-12-01 09:30 for minute), or one counted from the day of filling: today, yesterday, tomorrow, after_N or before_N, N being a whole number from 1 to 2147483647 with no leading zero, in months on a month precision, days on day, hours on minute or second. tomorrow leaves only the days after today; null removes the limit'
         end_date:
           type:
           - string
           - 'null'
           description: Latest date a filler can pick, written like start_date and not earlier than it; null removes the limit. A predefined_value must fall between the two
+        as_age:
+          type: boolean
+          description: Show the age, in whole years from the date to now, after the date wherever the web app shows an answer; entry values the API returns stay the plain date. A column of a table (kind table) takes none
         grids_to_occupy:
           type:
           - integer
@@ -21106,6 +22192,23 @@ components:
           type: integer
           minimum: 1
           description: Initial number of rows; 3 by default
+        horizontal_on_mobile:
+          type: boolean
+          description: Lay out horizontally on mobile
+        minimum_length:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          maximum: 100
+          description: Minimum number of rows a filler fills in; null for no limit
+        maximum_length:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          maximum: 100
+          description: Maximum number of rows a filler fills in; the grid also starts with no more rows than this, and init_row_length reads back as at most this. null leaves only the 100 rows any table takes
         show_part_description:
           type: boolean
           description: Collapse a long description (notes; the body of a SectionBreak) on the fill page, with a link to expand it
@@ -21617,7 +22720,7 @@ components:
               type: integer
         include_second:
           type: boolean
-          description: Include seconds
+          description: Include seconds. As in the form editor, switching it on sets the second of a default time the field keeps to 0, and switching it off drops that second; a predefined_value given in the same request is taken as it is
         grids_to_occupy:
           type:
           - integer
@@ -22110,6 +23213,36 @@ components:
         horizontal_on_mobile:
           type: boolean
           description: Lay out horizontally on mobile
+        rating_type:
+          type:
+          - string
+          - 'null'
+          enum:
+          - star
+          - happy
+          - heart
+          - thumb
+          -
+          description: Rating icon; star by default. A form with the beautiform look, which a form created through the CLI, MCP or Jiri has, draws no thumb and refuses it
+        range_min:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 2147483647
+          description: Number labelling the first point of the scale, one more on each point after it; answers are still stored as 1 to rating_max. null for none, which the fill page shows as 1
+        minimum_ratings_display_text:
+          type:
+          - string
+          - 'null'
+          maxLength: 20
+          description: Text shown at the lowest rating
+        maximum_ratings_display_text:
+          type:
+          - string
+          - 'null'
+          maxLength: 20
+          description: Text shown at the highest rating
         show_part_description:
           type: boolean
           description: Collapse a long description (notes; the body of a SectionBreak) on the fill page, with a link to expand it
@@ -22213,7 +23346,7 @@ components:
           type:
           - string
           - 'null'
-          description: The formula, calling only the functions in x-functions; an existing field is named by api_code and a field created in the same request as $(cid), e.g. IF(FIND("overdue", field_3) > 0, $(price) * $(qty), 0); used instead of formula_display when both are given
+          description: The formula, calling only the functions in x-functions; an existing field is named by api_code and a field created in the same request as $(cid); on exam and evaluation forms exam_score names the total score, outside table and matrix dimensions; e.g. IF(FIND("overdue", field_3) > 0, $(price) * $(qty), 0); used instead of formula_display when both are given
           x-functions:
             $ref: '#/components/schemas/FormulaFunction'
         formula_display:
@@ -22402,6 +23535,13 @@ components:
           items:
             type: string
           description: 'api_code of the display fields whose values are masked where the form shows the matched record, e.g. 138****1234; each is one of the display fields (display_field_api_codes, when sent along) and has a value to mask: a mobile, email, name, ID card or telephone field, or a table or matrix holding one; none by default'
+        prompts:
+          type: object
+          additionalProperties:
+            type:
+            - string
+            - 'null'
+          description: 'Text each association key field shows before a record is picked, keyed by its api_code (one of associated_field_api_codes), e.g. {"field_1": "Pick your name"}; a key field left out, or given null or an empty string, shows the default'
         associated_form_token:
           type: string
           description: Token of the associated form
@@ -22466,6 +23606,9 @@ components:
                 - api_code
                 -
                 description: "`date_time` for a reservation field tested by its date, as condition_triggerable_fields gives it; leave it out otherwise. `api_code` is how the editor marks a condition on the reservation items, taken back unchanged on a kept condition; a new one leaves it out"
+        sms_verification:
+          type: boolean
+          description: 'The filler confirms the picked record with a code sent by SMS to its mobile number. Needs exactly one MobileField among associated_field_api_codes and no x_field_weixin_openid, whose record the fill page finds without a code input, and is turned off when the keys no longer allow it. The fill page asks for the code only while the form has an SMS signature, which verification_sms_signature_id of the form setting picks, null for the default one, and only for a mainland China number: when that MobileField takes international numbers, a record with another number is picked without a code'
         grids_to_occupy:
           type:
           - integer
@@ -24896,6 +26039,9 @@ components:
         show_left_quota:
           type: boolean
           description: Show the places left
+        quota_exclude_deleted_entry:
+          type: boolean
+          description: Deleting an entry gives its places back. Left out, a new item gets true and an item matched to a current one keeps its value
         start_time_offset:
           type:
           - object
@@ -24906,7 +26052,7 @@ components:
               type:
               - integer
               - 'null'
-              minimum: 0
+              minimum: 1
             unit:
               type:
               - string
@@ -24926,7 +26072,7 @@ components:
               type:
               - integer
               - 'null'
-              minimum: 0
+              minimum: 1
             unit:
               type:
               - string
@@ -24935,7 +26081,7 @@ components:
               - day
               - hour
               -
-          description: How far in advance booking closes
+          description: Only time slots within this long from now can be booked (the editor's "within the next N"); with unit day, today counts as day 1, so 1 means today only. The editor offers offset_number 1 to 60 (for by_day_repeat_weekly, the editor only offers day as the unit) and this or start_date / end_date but not both. The API also takes offset_number above 60, hour for by_day_repeat_weekly and end_date alongside (the earlier limit applies)
         daily_time_range_quotas:
           type: array
           items:
@@ -25047,6 +26193,9 @@ components:
         show_left_quota:
           type: boolean
           description: Show the places left
+        quota_exclude_deleted_entry:
+          type: boolean
+          description: Deleting an entry gives its places back. Left out, a new item gets true and an item matched to a current one keeps its value
         start_time_offset:
           type:
           - object
@@ -25057,7 +26206,7 @@ components:
               type:
               - integer
               - 'null'
-              minimum: 0
+              minimum: 1
             unit:
               type:
               - string
@@ -25077,7 +26226,7 @@ components:
               type:
               - integer
               - 'null'
-              minimum: 0
+              minimum: 1
             unit:
               type:
               - string
@@ -25086,7 +26235,7 @@ components:
               - day
               - hour
               -
-          description: How far in advance booking closes
+          description: Only time slots within this long from now can be booked (the editor's "within the next N"); with unit day, today counts as day 1, so 1 means today only. The editor offers offset_number 1 to 60 (for by_day_repeat_weekly, the editor only offers day as the unit) and this or start_date / end_date but not both. The API also takes offset_number above 60, hour for by_day_repeat_weekly and end_date alongside (the earlier limit applies)
         daily_time_range_quotas:
           type: array
           items:
@@ -25359,6 +26508,76 @@ components:
           - 'null'
           format: uri
           description: Link URL, used when link_attrs is left out
+        widget_images:
+          type: array
+          maxItems: 1
+          items:
+            $ref: '#/components/schemas/WidgetImageInput'
+          description: The QR code image of a qrcode button, which needs one; a button of another link type takes none
+        style:
+          type:
+          - object
+          - 'null'
+          additionalProperties: false
+          description: 'The button''s look; a new button takes the web editor''s default (white 16px text on #2563eb) for a key left out, an existing one keeps its own. A stored value the editor no longer offers reads as null, and null keeps what is stored'
+          properties:
+            font_family:
+              type:
+              - string
+              - 'null'
+              enum:
+              - inherit
+              - tahoma
+              - helvetica
+              - verdana
+              - georgia
+              - heiti
+              - kaiti
+              - songti
+              -
+              description: Font; inherit uses the form's default font
+            font_size:
+              type:
+              - integer
+              - 'null'
+              enum:
+              - 14
+              - 15
+              - 16
+              - 17
+              - 18
+              - 19
+              - 20
+              - 22
+              - 24
+              -
+              description: Font size in px
+            font_weight:
+              type:
+              - string
+              - 'null'
+              enum:
+              - normal
+              - bold
+              -
+            font_color:
+              type:
+              - string
+              - 'null'
+              pattern: "^(#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|rgba?\\(\\s*\\d{1,3}\\s*(,\\s*\\d{1,3}\\s*){2}(,\\s*\\d*\\.?\\d+\\s*)?\\))$"
+              not:
+                type: string
+                pattern: "\n"
+              description: Text color
+            background_color:
+              type:
+              - string
+              - 'null'
+              pattern: "^(#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|rgba?\\(\\s*\\d{1,3}\\s*(,\\s*\\d{1,3}\\s*){2}(,\\s*\\d*\\.?\\d+\\s*)?\\))$"
+              not:
+                type: string
+                pattern: "\n"
+              description: Background color
     DeletionPreview:
       type: object
       required:
@@ -30189,7 +31408,7 @@ components:
           description: Default quantity
         fixed_number:
           type: boolean
-          description: The quantity cannot be changed
+          description: Locks the quantity at predefined_number, which must then be 1 or more
         inventory:
           type:
           - integer
@@ -32657,7 +33876,7 @@ components:
           type:
           - string
           - 'null'
-          description: Default value
+          description: 'Default date: one in the format of the field''s precision (2026-12-01 for day, 2026-12 for month, 2026-12-01 09:30 for minute), today for the date or time of filling, yesterday or tomorrow, or before_N / after_N counted back or on from it, N being a whole number from 1 to 2147483647 with no leading zero, in months on a month precision, days on day, hours on minute or second'
         precision:
           type:
           - string
@@ -32668,7 +33887,7 @@ components:
           - minute
           - second
           -
-          description: Date precision; day by default
+          description: Date precision; day by default. As in the form editor, a change to a precision that counts before_N / after_N in another unit (months, days or hours) clears each before_N / after_N in predefined_value, start_date or end_date that the request does not give again
         grids_to_occupy:
           type:
           - integer
@@ -32930,7 +34149,7 @@ components:
           type:
           - string
           - 'null'
-          description: The formula, calling only the functions in x-functions; an existing field is named by api_code and a field created in the same request as $(cid), e.g. IF(FIND("overdue", field_3) > 0, $(price) * $(qty), 0); used instead of formula_display when both are given
+          description: The formula, calling only the functions in x-functions; an existing field is named by api_code and a field created in the same request as $(cid); on exam and evaluation forms exam_score names the total score, outside table and matrix dimensions; e.g. IF(FIND("overdue", field_3) > 0, $(price) * $(qty), 0); used instead of formula_display when both are given
           x-functions:
             $ref: '#/components/schemas/FormulaFunction'
         formula_display:
@@ -34105,6 +35324,7 @@ components:
       - precision
       - start_date
       - end_date
+      - as_age
       - grids_to_occupy
       - start_new_row
       - limit_hint
@@ -34154,6 +35374,8 @@ components:
           type:
           - string
           - 'null'
+        as_age:
+          type: boolean
         grids_to_occupy:
           type:
           - integer
@@ -34191,7 +35413,6 @@ components:
       - maximum_ratings_display_text
       - show_part_description
       - rating_max
-      - range_max
       - api_code_alias
       - analytics
       properties:
@@ -34231,11 +35452,6 @@ components:
           type: boolean
         rating_max:
           type: integer
-        range_max:
-          type:
-          - integer
-          - 'null'
-          description: Highest rating, worked out from rating_max; ignored on write
         api_code_alias:
           type:
           - string
@@ -34256,6 +35472,9 @@ components:
       - customized_validation_message
       - private
       - required
+      - horizontal_on_mobile
+      - minimum_length
+      - maximum_length
       - show_part_description
       - dimensions
       - init_row_length
@@ -34282,6 +35501,16 @@ components:
           type: boolean
         required:
           type: boolean
+        horizontal_on_mobile:
+          type: boolean
+        minimum_length:
+          type:
+          - integer
+          - 'null'
+        maximum_length:
+          type:
+          - integer
+          - 'null'
         show_part_description:
           type: boolean
         dimensions:
@@ -34665,7 +35894,6 @@ components:
       - minimum_ratings_display_text
       - maximum_ratings_display_text
       - show_part_description
-      - highlight_color
       - api_code_alias
       - analytics
       properties:
@@ -34699,11 +35927,6 @@ components:
           - 'null'
         show_part_description:
           type: boolean
-        highlight_color:
-          type:
-          - string
-          - 'null'
-          description: Highlight colour; not writable, so a write may only repeat the current value
         api_code_alias:
           type:
           - string
@@ -35191,10 +36414,13 @@ components:
       - private
       - required
       - horizontal_on_mobile
+      - rating_type
+      - range_min
+      - minimum_ratings_display_text
+      - maximum_ratings_display_text
       - show_part_description
       - statements
       - rating_max
-      - rating_type
       - api_code_alias
       - analytics
       properties:
@@ -35220,6 +36446,22 @@ components:
           type: boolean
         horizontal_on_mobile:
           type: boolean
+        rating_type:
+          type:
+          - string
+          - 'null'
+        range_min:
+          type:
+          - integer
+          - 'null'
+        minimum_ratings_display_text:
+          type:
+          - string
+          - 'null'
+        maximum_ratings_display_text:
+          type:
+          - string
+          - 'null'
         show_part_description:
           type: boolean
         statements:
@@ -35228,11 +36470,6 @@ components:
             $ref: '#/components/schemas/FieldStatement'
         rating_max:
           type: integer
-        rating_type:
-          type:
-          - string
-          - 'null'
-          description: Rating icon; not writable, so a write may only repeat the current value
         api_code_alias:
           type:
           - string
@@ -35479,11 +36716,13 @@ components:
       - associated_field_api_codes
       - privacy_safe
       - scope_conditions
+      - sms_verification
       - grids_to_occupy
       - start_new_row
       - show_part_description
       - display_field_api_codes
       - masked_display_field_api_codes
+      - prompts
       - api_code_alias
       - analytics
       properties:
@@ -35567,6 +36806,8 @@ components:
                 - api_code
                 -
                 description: "`date_time` for a reservation field tested by its date, as condition_triggerable_fields gives it; leave it out otherwise. `api_code` is how the editor marks a condition on the reservation items, taken back unchanged on a kept condition; a new one leaves it out"
+        sms_verification:
+          type: boolean
         grids_to_occupy:
           type:
           - integer
@@ -35583,6 +36824,12 @@ components:
           type: array
           items:
             type: string
+        prompts:
+          type: object
+          additionalProperties:
+            type:
+            - string
+            - 'null'
         api_code_alias:
           type:
           - string
@@ -37158,7 +38405,6 @@ components:
       - answers
       - answer_setting_mode
       - answer_explanation
-      - range_max
       - api_code_alias
       - analytics
       properties:
@@ -37214,11 +38460,6 @@ components:
           type:
           - string
           - 'null'
-        range_max:
-          type:
-          - integer
-          - 'null'
-          description: Highest rating, worked out from rating_max; ignored on write
         api_code_alias:
           type:
           - string
@@ -37245,7 +38486,6 @@ components:
       - answers
       - answer_setting_mode
       - answer_explanation
-      - highlight_color
       - api_code_alias
       - analytics
       properties:
@@ -37295,11 +38535,6 @@ components:
           type:
           - string
           - 'null'
-        highlight_color:
-          type:
-          - string
-          - 'null'
-          description: Highlight colour; not writable, so a write may only repeat the current value
         api_code_alias:
           type:
           - string
@@ -39240,7 +40475,7 @@ components:
       type: object
       title: FieldDimensionInput
       additionalProperties: false
-      description: A column in fields.update; columns the same as the current ones, as read, change nothing. A write sets type, label, choices and limit_hint; every other key a column reads is ignored on write
+      description: A column in fields.update; columns the same as the current ones, as read, change nothing. A write sets type, label, choices, limit_hint and as_age; every other key a column reads is ignored on write
       required:
       - type
       - label
@@ -39282,6 +40517,11 @@ components:
           - 'null'
           maxLength: 50
           description: Text the fill page shows for the limits of the field, such as its number of characters, choices or files, its range or its dates, in place of the one it words from them; null for that worded one, an empty string to show none. Leading and trailing spaces are trimmed. Like the form editor, a change to the limits or the type resets it to null, unless the same request gives a different limit_hint. Only a TextField / TextArea / NumberField / DateTimeField / IdCardField / AttachmentField column takes one; another takes only null
+        as_age:
+          type:
+          - boolean
+          - 'null'
+          description: Show the age, in whole years from the date to now, after the date; only a DateTimeField column takes it, another takes only null
         notes:
           type:
           - string
@@ -40110,6 +41350,7 @@ components:
       - precision
       - start_date
       - end_date
+      - as_age
       - limit_hint
       - api_code_alias
       properties:
@@ -40149,6 +41390,8 @@ components:
           type:
           - string
           - 'null'
+        as_age:
+          type: boolean
         limit_hint:
           type:
           - string
@@ -40632,6 +41875,7 @@ components:
       - type
       - available_days_of_week
       - show_left_quota
+      - quota_exclude_deleted_entry
       - start_time_offset
       - end_time_offset
       - daily_time_range_quotas
@@ -40654,6 +41898,8 @@ components:
             - saturday
         show_left_quota:
           type: boolean
+        quota_exclude_deleted_entry:
+          type: boolean
         start_time_offset:
           type:
           - object
@@ -40667,7 +41913,7 @@ components:
               type:
               - integer
               - 'null'
-              minimum: 0
+              minimum: 1
             unit:
               type:
               - string
@@ -40689,7 +41935,7 @@ components:
               type:
               - integer
               - 'null'
-              minimum: 0
+              minimum: 1
             unit:
               type:
               - string
@@ -40790,6 +42036,7 @@ components:
       - type
       - available_days_of_week
       - show_left_quota
+      - quota_exclude_deleted_entry
       - start_time_offset
       - end_time_offset
       - daily_time_range_quotas
@@ -40812,6 +42059,8 @@ components:
             - saturday
         show_left_quota:
           type: boolean
+        quota_exclude_deleted_entry:
+          type: boolean
         start_time_offset:
           type:
           - object
@@ -40825,7 +42074,7 @@ components:
               type:
               - integer
               - 'null'
-              minimum: 0
+              minimum: 1
             unit:
               type:
               - string
@@ -40847,7 +42096,7 @@ components:
               type:
               - integer
               - 'null'
-              minimum: 0
+              minimum: 1
             unit:
               type:
               - string
@@ -40974,6 +42223,8 @@ components:
       - position
       - link_type
       - link_attrs
+      - widget_images
+      - style
       properties:
         text:
           type: string
@@ -40996,6 +42247,76 @@ components:
           type:
           - object
           - 'null'
+        widget_images:
+          type: array
+          maxItems: 1
+          items:
+            $ref: '#/components/schemas/FieldWidgetImage'
+        style:
+          type:
+          - object
+          - 'null'
+          additionalProperties: false
+          required:
+          - font_family
+          - font_size
+          - font_weight
+          - font_color
+          - background_color
+          properties:
+            font_family:
+              type:
+              - string
+              - 'null'
+              enum:
+              - inherit
+              - tahoma
+              - helvetica
+              - verdana
+              - georgia
+              - heiti
+              - kaiti
+              - songti
+              -
+            font_size:
+              type:
+              - integer
+              - 'null'
+              enum:
+              - 14
+              - 15
+              - 16
+              - 17
+              - 18
+              - 19
+              - 20
+              - 22
+              - 24
+              -
+            font_weight:
+              type:
+              - string
+              - 'null'
+              enum:
+              - normal
+              - bold
+              -
+            font_color:
+              type:
+              - string
+              - 'null'
+              pattern: "^(#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|rgba?\\(\\s*\\d{1,3}\\s*(,\\s*\\d{1,3}\\s*){2}(,\\s*\\d*\\.?\\d+\\s*)?\\))$"
+              not:
+                type: string
+                pattern: "\n"
+            background_color:
+              type:
+              - string
+              - 'null'
+              pattern: "^(#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|rgba?\\(\\s*\\d{1,3}\\s*(,\\s*\\d{1,3}\\s*){2}(,\\s*\\d*\\.?\\d+\\s*)?\\))$"
+              not:
+                type: string
+                pattern: "\n"
     FieldWidgetImage:
       type: object
       title: FieldWidgetImage
@@ -41351,7 +42672,6 @@ components:
       - thousands_separator
       - currency_symbol
       - currency_symbol_position
-      - result_display_type
       - api_code_alias
       - analytics
       properties:
@@ -41444,15 +42764,6 @@ components:
           - prefix
           - suffix
           -
-        result_display_type:
-          type:
-          - string
-          - 'null'
-          enum:
-          - numeric
-          - datetime
-          -
-          description: 'What a value is: a number, or a date for the max or min of a date column; ignored on write'
         api_code_alias:
           type:
           - string
