@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.11.0](https://github.com/jinshuju/mcp/compare/v0.10.0...v0.11.0) (2026-12-03)
+
+
+### Features
+
+* add fields extended_text_placeholder and 40 more; update tools list_forms and 9 more ([65d5a20](https://github.com/jinshuju/mcp/commit/65d5a20d57c84baab9a01f9d3a6157165d0e1003))
+* add fields hide_quota, description_text, description_url and 12 more; update tool delete_form ([b9b2f9f](https://github.com/jinshuju/mcp/commit/b9b2f9f76a95c032cdcf8946e5ff2ee76fb9298d))
+* add fields quota_blank_warning and 23 more; update tools list_entries and 3 more ([ac83fba](https://github.com/jinshuju/mcp/commit/ac83fba9fa3786f28301fa4c4ef9fbafe35214cb))
+* add fields success_description and 33 more; update tools get_field_rules and 9 more ([5fd4594](https://github.com/jinshuju/mcp/commit/5fd4594a246f5c27caf0d0b64e5df40e1e9f371d))
+* add fields with_exclusive_choice and 20 more; update tools create_entry and 12 more ([556d420](https://github.com/jinshuju/mcp/commit/556d420ce82bd7cf3d48cdd384a1b16947cdb5b4))
+
+
+### Fixes
+
+* name the paid features and plans a refusal needs, not API v1 ([f51f9cd](https://github.com/jinshuju/mcp/commit/f51f9cd947cdfd318da941e59ee7796fe226316a))
+
 ## [0.10.0](https://github.com/jinshuju/mcp/compare/v0.9.0...v0.10.0) (2026-11-17)
 
 
