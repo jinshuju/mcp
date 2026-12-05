@@ -217,7 +217,7 @@
  "deleteForm": {
   "operationId": "deleteForm",
   "summary": "Delete a form",
-  "description": "Moves the form and its entries to the trash, from which the product can restore it within 2 years; on success, returns the form token.\n- `GET /forms/{form_token}/deletion_preview` shows what the delete affects, and whether it would be refused.\n- A quickpay page (`kind: quickpay` in the preview) has no trash: deleting it cannot be undone.",
+  "description": "Moves the form and its entries to the trash, from which `POST /trashed_forms/{form_token}/restore` restores it within 2 years; on success, returns the form token.\n- `GET /forms/{form_token}/deletion_preview` shows what the delete affects, and whether it would be refused.\n- A quickpay page (`kind: quickpay` in the preview) has no trash: deleting it cannot be undone.",
   "tag": "Forms",
   "method": "delete",
   "path": "/forms/{form_token}",
@@ -818,6 +818,34 @@
    "write_entries"
   ],
   "responseSchema": "BatchPatchResult"
+ },
+ "deleteEntriesBatch": {
+  "operationId": "deleteEntriesBatch",
+  "summary": "Delete entries in batch",
+  "description": "Deletes the entries named in `serial_numbers`, up to 200 at a time. Serial numbers that name no entry the caller may delete (missing, or outside the caller's data scope) are skipped and come back in `not_found_serial_numbers`.\nThere is no delete by condition: to delete what a filter matches, list those entries with `filters` first and pass their serial numbers.",
+  "tag": "Entries",
+  "method": "delete",
+  "path": "/forms/{form_token}/entries/batch",
+  "params": [
+   {
+    "name": "form_token",
+    "in": "path",
+    "required": true
+   }
+  ],
+  "paramNames": [
+   "form_token"
+  ],
+  "body": {
+   "contentType": "application/json",
+   "required": true,
+   "flatten": true
+  },
+  "successStatus": 200,
+  "scopes": [
+   "write_entries"
+  ],
+  "responseSchema": "BatchDeleteResult"
  },
  "getEntry": {
   "operationId": "getEntry",
@@ -1461,7 +1489,7 @@
  "updateFormSetting": {
   "operationId": "updateFormSetting",
   "summary": "Update a form's settings",
-  "description": "Partially updates the form's settings, writing only the keys present in the request; PUT is accepted too.\n- `submission_region_limited` / `submission_regions` (a paid feature), `payment_expirable` and `payment_expiration_time` are read-only here; to write them, use `setting` on the \"Edit a form\" endpoint.",
+  "description": "Partially updates the form's settings, writing only the keys present in the request; PUT is accepted too.\n- `submission_region_limited` / `submission_regions` (a paid feature) and the payment settings (`payment_way`, `currency`, `payment_skip_rules`, `payment_expirable`, `payment_expiration_time`) are read-only here; to write them, use `setting` on the \"Edit a form\" endpoint.\n- A setting the form's scene locks takes only its saved value or the scene's default; any other value is refused with 400: `enable_captcha` on a `vote` form (default true), `show_close_count_down` on an `exam` or `evaluation` form (default false).",
   "tag": "Form Settings",
   "method": "patch",
   "path": "/forms/{form_token}/setting",
@@ -1569,7 +1597,7 @@
  "createFormWebhook": {
   "operationId": "createFormWebhook",
   "summary": "Set the Webhook",
-  "description": "Sets the form's entry push URL `entry_post_url` and turns on pushing new entries (post_new_entry = true).\nThe plan must support Webhook; otherwise returns 402 with an empty body.\nThe URL must be http or https and must not resolve to a private network address.",
+  "description": "Sets the form's entry push URL `entry_post_url` and turns on pushing new entries (post_new_entry = true).\nThe plan must support Webhook.\nThe URL must be http or https and must not resolve to a private network address.",
   "tag": "Form Settings",
   "method": "post",
   "path": "/forms/{form_token}/webhook",
@@ -2406,6 +2434,119 @@
    "forms"
   ]
  },
+ "listDataEnhancements": {
+  "operationId": "listDataEnhancements",
+  "summary": "List the data enhancements",
+  "description": "Returns the company and express lookups of the form, each filling read-only output fields after an entry is submitted.",
+  "tag": "Forms",
+  "method": "get",
+  "path": "/forms/{form_token}/data_enhancements",
+  "params": [
+   {
+    "name": "form_token",
+    "in": "path",
+    "required": true
+   }
+  ],
+  "paramNames": [
+   "form_token"
+  ],
+  "successStatus": 200,
+  "scopes": [
+   "forms"
+  ]
+ },
+ "createDataEnhancement": {
+  "operationId": "createDataEnhancement",
+  "summary": "Create a data enhancement",
+  "description": "Adds a company or express lookup on a text field and creates its read-only output fields right after that field. Each entry whose trigger field is filled costs the form owner the lookup's `points` in AI points.\n- A field takes one lookup; to change the outputs or the phone field, PATCH the one it has.",
+  "tag": "Forms",
+  "method": "post",
+  "path": "/forms/{form_token}/data_enhancements",
+  "params": [
+   {
+    "name": "form_token",
+    "in": "path",
+    "required": true
+   }
+  ],
+  "paramNames": [
+   "form_token"
+  ],
+  "body": {
+   "contentType": "application/json",
+   "required": true,
+   "flatten": false,
+   "param": "body"
+  },
+  "successStatus": 201,
+  "scopes": [
+   "forms"
+  ],
+  "responseSchema": "DataEnhancement"
+ },
+ "updateDataEnhancement": {
+  "operationId": "updateDataEnhancement",
+  "summary": "Update a data enhancement",
+  "description": "Changes the outputs or the phone field of a lookup. A new output gets its read-only field after the lookup's other ones; an output left out of `outputs` loses its field, and putting it back brings the field back with the values the entries had.",
+  "tag": "Forms",
+  "method": "patch",
+  "path": "/forms/{form_token}/data_enhancements/{id}",
+  "params": [
+   {
+    "name": "form_token",
+    "in": "path",
+    "required": true
+   },
+   {
+    "name": "id",
+    "in": "path",
+    "required": true
+   }
+  ],
+  "paramNames": [
+   "form_token",
+   "id"
+  ],
+  "body": {
+   "contentType": "application/json",
+   "required": true,
+   "flatten": true
+  },
+  "successStatus": 200,
+  "scopes": [
+   "forms"
+  ],
+  "responseSchema": "DataEnhancement"
+ },
+ "deleteDataEnhancement": {
+  "operationId": "deleteDataEnhancement",
+  "summary": "Delete a data enhancement",
+  "description": "Deletes a lookup together with its output fields and their data.",
+  "tag": "Forms",
+  "method": "delete",
+  "path": "/forms/{form_token}/data_enhancements/{id}",
+  "params": [
+   {
+    "name": "form_token",
+    "in": "path",
+    "required": true
+   },
+   {
+    "name": "id",
+    "in": "path",
+    "required": true
+   }
+  ],
+  "paramNames": [
+   "form_token",
+   "id"
+  ],
+  "successStatus": 200,
+  "scopes": [
+   "forms"
+  ]
+ },
  "listFormCooperators": {
   "operationId": "listFormCooperators",
   "summary": "List a form's cooperators",
@@ -2650,6 +2791,29 @@
    "forms"
   ],
   "responseSchema": "Form"
+ },
+ "getFormWxMiniappShareInfo": {
+  "operationId": "getFormWxMiniappShareInfo",
+  "summary": "Get a form's mini program code",
+  "description": "Returns what opens the form in the Jinshuju WeChat mini program: the mini program code image, and the app id and page path for opening it from another mini program. This is the editor's Publish → Mini program; there is no separate publish step.",
+  "tag": "Forms",
+  "method": "get",
+  "path": "/forms/{form_token}/wx_miniapp_share_info",
+  "params": [
+   {
+    "name": "form_token",
+    "in": "path",
+    "required": true
+   }
+  ],
+  "paramNames": [
+   "form_token"
+  ],
+  "successStatus": 200,
+  "scopes": [
+   "forms"
+  ],
+  "responseSchema": "WxMiniappShareInfo"
  },
  "moveFormToFolder": {
   "operationId": "moveFormToFolder",
@@ -4405,7 +4569,7 @@
  "deleteTable": {
   "operationId": "deleteTable",
   "summary": "Delete a table",
-  "description": "Moves the table and its entries to the trash, from which the product can restore it within 2 years; on success, returns the table token.\n- `GET /tables/{table_token}/deletion_preview` shows what the delete affects.",
+  "description": "Moves the table and its entries to the trash, from which `POST /trashed_forms/{form_token}/restore` restores it within 2 years; on success, returns the table token.\n- `GET /tables/{table_token}/deletion_preview` shows what the delete affects.",
   "tag": "Tables",
   "method": "delete",
   "path": "/tables/{table_token}",
@@ -7540,6 +7704,75 @@
    "read_entries"
   ],
   "responseSchema": "EntryStatsResponse"
+ },
+ "listTrashedForms": {
+  "operationId": "listTrashedForms",
+  "summary": "List forms in the trash",
+  "description": "Lists the deleted forms that can still be restored, most recently deleted first: those deleted within the last 2 years and not yet removed from the trash for good.\n- A personal token lists the forms its user created or deleted; an account token lists the account's.\n- Pagination: `next` is a row offset, passed back as is for the next page; only one of `next`, `page` and `skip` can be passed.",
+  "tag": "Forms",
+  "method": "get",
+  "path": "/trashed_forms",
+  "params": [
+   {
+    "name": "kind",
+    "in": "query",
+    "required": false
+   },
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false
+   },
+   {
+    "name": "next",
+    "in": "query",
+    "required": false
+   },
+   {
+    "name": "page",
+    "in": "query",
+    "required": false
+   },
+   {
+    "name": "skip",
+    "in": "query",
+    "required": false
+   }
+  ],
+  "paramNames": [
+   "kind",
+   "limit",
+   "next",
+   "page",
+   "skip"
+  ],
+  "successStatus": 200,
+  "scopes": [
+   "forms"
+  ],
+  "responseSchema": "TrashedFormListResponse"
+ },
+ "restoreTrashedForm": {
+  "operationId": "restoreTrashedForm",
+  "summary": "Restore a form from the trash",
+  "description": "Restores a form or table listed by `GET /trashed_forms`, with the entries that were deleted along with it; on success, returns its token.",
+  "tag": "Forms",
+  "method": "post",
+  "path": "/trashed_forms/{form_token}/restore",
+  "params": [
+   {
+    "name": "form_token",
+    "in": "path",
+    "required": true
+   }
+  ],
+  "paramNames": [
+   "form_token"
+  ],
+  "successStatus": 200,
+  "scopes": [
+   "forms"
+  ]
  },
  "listMyFilledForms": {
   "operationId": "listMyFilledForms",
