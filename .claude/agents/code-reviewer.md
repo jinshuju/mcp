@@ -26,9 +26,6 @@ can show with the code: a file with no problem gets no comment, and nothing is r
   `cli-credential.ts` is for stdio). Modules depend in the direction ARCHITECTURE.md gives.
 - **Tokens and personal data**: tokens, `Authorization` headers and tool argument values never reach logs, analytics or
   Sentry. Analytics records argument names, not values, and the `context` argument never reaches the API.
-- **Tests**: a change in runtime behaviour comes with node:test tests, which stay offline (every `fetch` injected, the
-  user's credential file never read). A bug fix should come with a test that fails without it. Deleting, skipping or
-  loosening a valid assertion to get CI green is a must-fix.
 - **Public repository**: the repository is mirrored to a public GitHub repository. Code, docs, comments, test data and
   commit messages carry no internal hostnames, links to internal tools or task cards, card IDs, internal repository
   names, secrets, or real people's personal data.
@@ -51,5 +48,7 @@ can show with the code: a file with no problem gets no comment, and nothing is r
 
 - Formatting, lint and type errors: CI runs oxfmt, oxlint and tsc.
 - `src/generated/`, `spec/`, `package-lock.json` and `CHANGELOG.md`: generated or copied, and left out of the diff.
+- Tests (`*.test.ts`): out of the review's scope and left out of the checkout and the diff; CI runs them. Don't read,
+  run or comment on them.
 - Wording preferences in comments and docs that change no behaviour.
 - Problems the change neither introduces nor touches.

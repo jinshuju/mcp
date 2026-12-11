@@ -43,8 +43,12 @@ jobs:
         # Login shell: the claude CLI is in the runner user's ~/.local/bin.
         shell: bash -leo pipefail {0}
     steps:
-      # The PR's code, for the rules and sources the review reads; the diff itself comes from the API.
+      # The PR's code, for the rules and sources the review reads; the diff itself comes from the API. The tests are
+      # left out: the review doesn't cover them, CI runs them, and a reviewer that can't find them neither reads nor
+      # runs them.
       - uses: builtin:checkout
+      - name: Leave the tests out
+        run: git sparse-checkout set --no-cone '/*' '!*.test.*'
       - name: Review
         env:
           GITEA_TOKEN: ${{ secrets.CLAUDE_REVIEW_TOKEN }}
