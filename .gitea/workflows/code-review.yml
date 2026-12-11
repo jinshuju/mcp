@@ -48,7 +48,11 @@ jobs:
       # runs them.
       - uses: builtin:checkout
       - name: Leave the tests out
-        run: git sparse-checkout set --no-cone '/*' '!*.test.*'
+        run: |
+          git config core.repositoryformatversion 1
+          git update-index -q --refresh || true
+          git sparse-checkout set --no-cone '/*' '!*.test.*'
+          [ -z "$(git ls-files -t | grep '^H .*\.test\.' || true)" ]
       - name: Review
         env:
           GITEA_TOKEN: ${{ secrets.CLAUDE_REVIEW_TOKEN }}

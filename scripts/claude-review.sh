@@ -58,7 +58,7 @@ for line in sys.stdin.read().splitlines(keepends=True):
     elif cur is not None:
         cur["diff"] += line
 skip = lambda p: (p in ("package-lock.json", "CHANGELOG.md") or p.startswith(("spec/", "src/generated/"))
-                  or re.search(r"\.test\.(ts|tsx|js|jsx|mjs)$", p) is not None)
+                  or re.search(r"\.test\.[^/]*$", p) is not None)
 print(json.dumps([f for f in files if not skip(f["path"])], ensure_ascii=False))')
 
 if [ "$DIFFS" = "[]" ]; then echo "No reviewable diff."; exit 0; fi
