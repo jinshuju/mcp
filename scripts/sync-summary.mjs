@@ -2,7 +2,8 @@
 // The PR is squash-merged under its title, so the title is the line that lands in CHANGELOG.md.
 //
 // Usage: node scripts/sync-summary.mjs [base] [head]
-//   base defaults to HEAD, head to the working tree. In a workflow job it also writes `title` and `body` to $GITHUB_OUTPUT.
+//   base defaults to HEAD, head to the working tree. In a workflow job it also writes `title`, `body` and `removals` to
+//   $GITHUB_OUTPUT.
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -83,6 +84,8 @@ const changedSchemas = union(keys(schemasBefore), keys(schemasAfter))
 const added = minus([...after.keys()], [...before.keys()]);
 const removed = minus([...before.keys()], [...after.keys()]);
 const changed = []; // { name, notes, schemas, fields }
+// Tools and parameters that clients may still use. CI passes without them, so ci.yml leaves such a sync to a person.
+const removals = [...removed];
 for (const [name, tool] of after) {
   const old = before.get(name);
   if (!old) continue;
@@ -91,6 +94,7 @@ for (const [name, tool] of after) {
   const oldParams = keys(old.inputSchema?.properties);
   const paramDiff = [...minus(params, oldParams).map((p) => `+${p}`), ...minus(oldParams, params).map((p) => `-${p}`)];
   if (paramDiff.length) notes.push(`params ${paramDiff.join(' ')}`);
+  removals.push(...minus(oldParams, params).map((p) => `${name}.${p}`));
   for (const field of union(keys(old), keys(tool))) {
     if (field !== 'params' && field !== 'paramNames' && !same(old[field], tool[field])) notes.push(field);
   }
@@ -157,6 +161,7 @@ function title() {
 
 const code = (names) => names.map((n) => `\`${n}\``).join(', ');
 const lines = ['The live openapi.yaml changed; the tools have been regenerated.', ''];
+if (removals.length) lines.push(`**Not merged automatically**, because it removes ${code(removals)}.`, '');
 if (added.length) lines.push(`**Added tools:** ${code(added)}`, '');
 if (removed.length) lines.push(`**Removed tools:** ${code(removed)}`, '');
 if (changed.length) {
@@ -172,7 +177,7 @@ lines.push(`Tools: ${after.size}${after.size === before.size ? '' : ` (was ${bef
 const stat = git('diff', '--stat', base, ...(head ? [head] : []), '--', 'spec', 'src/generated');
 lines.push('```', stat.trimEnd(), '```');
 
-const summary = { title: title(), body: lines.join('\n') };
+const summary = { title: title(), body: lines.join('\n'), removals: removals.join(', ') };
 if (process.env.GITHUB_OUTPUT) {
   for (const [k, v] of Object.entries(summary)) {
     const eof = `EOF_${randomUUID()}`;

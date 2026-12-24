@@ -56,6 +56,8 @@ After changing `mcp.overlay.yaml` or updating `spec/openapi.yaml`, run `npm run 
 
   To deploy what is on `main` without releasing, merge the deploy pull request `chore(main): deploy X.Y.Z` that CI keeps open: it only moves the patch in `src/version.ts`, so the deploy gets a version of its own in the logs, and nothing is tagged or published.
 
+  A nightly spec sync goes out on its own: CI merges its pull request after the tests, then the deploy pull request after the tests and evals on `main`. It stops for a person when the sync removes a tool or a parameter, when a commit that is not a sync is waiting for a deploy, or when a check fails (rerun the failed job to carry on). Running "Sync openapi.yaml" by hand goes the same way, to production. To turn it off, disable that workflow under Actions.
+
 Requests are stateless and the service needs no database or Durable Objects. On Workers-style platforms one KV
 namespace, bound as `TOKEN_CACHE` in `wrangler.jsonc`, shares token verifications and the analytics' daily handshake
 marks across isolates; WDL creates it on first use, on Cloudflare create one and put its id there. Without the binding

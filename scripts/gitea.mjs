@@ -1,6 +1,6 @@
 // What the workflow scripts share about Gitea: the job's token, server and repository, its API, pushing with the
 // token, and rebuilding a branch from the checkout to open or refresh its pull request (the spec-sync, release and
-// deploy pull requests), or closing it.
+// deploy pull requests), or merging or closing it.
 import { execFileSync } from 'node:child_process';
 
 /** Runs git and returns its output; stderr goes to the job log. */
@@ -27,7 +27,7 @@ export function gitea() {
     GIT_CONFIG_VALUE_0: `Authorization: Basic ${Buffer.from(`token:${token}`).toString('base64')}`
   };
 
-  /** Calls the API; a GET that finds nothing resolves to undefined. */
+  /** Calls the API; a GET that finds nothing resolves to undefined, and so does an answer without a body. */
   async function api(method, path, data) {
     const res = await fetch(`${server}/api/v1${path}`, {
       method,
@@ -36,7 +36,8 @@ export function gitea() {
     });
     if (res.status === 404 && method === 'GET') return undefined;
     if (!res.ok) throw new Error(`${method} ${path} answered ${res.status}: ${await res.text()}`);
-    return res.json();
+    const text = await res.text();
+    return text ? JSON.parse(text) : undefined;
   }
 
   const push = (refspec, { force = false } = {}) =>
@@ -67,7 +68,7 @@ export function gitea() {
    * Commits the working tree on `branch`, rebuilt from HEAD so it carries exactly this diff, force-pushes it and opens
    * the pull request against `base`, or refreshes the title and body of the one already open for the branch.
    */
-  async function upsertPullRequest({ branch, base, title, body, label }) {
+  async function upsertPullRequest({ branch, base, title, body, labels = [] }) {
     git(['config', 'user.name', 'gitea-actions[bot]']);
     git(['config', 'user.email', `gitea-actions[bot]@noreply.${new URL(server).host}`]);
     git(['checkout', '--quiet', '-B', branch]);
@@ -79,10 +80,19 @@ export function gitea() {
       await api('PATCH', `/repos/${repo}/pulls/${open.number}`, { title, body });
       return `Updated ${open.html_url}`;
     }
-    const labels = label ? [await labelId(label)] : [];
-    const pr = await api('POST', `/repos/${repo}/pulls`, { head: branch, base, title, body, labels });
+    const ids = [];
+    for (const name of labels) ids.push(await labelId(name));
+    const pr = await api('POST', `/repos/${repo}/pulls`, { head: branch, base, title, body, labels: ids });
     return `Opened ${pr.html_url}`;
   }
+
+  /** Merges the pull request, only while `sha` is its head and the base branch can fast-forward to it. */
+  const mergePullRequest = (number, sha) =>
+    api('POST', `/repos/${repo}/pulls/${number}/merge`, {
+      do: 'fast-forward-only',
+      head_commit_id: sha,
+      delete_branch_after_merge: true
+    });
 
   /** Closes the pull request open from `branch` into `base`, when there is one. */
   async function closePullRequest({ branch, base }) {
@@ -92,5 +102,5 @@ export function gitea() {
     return `Closed ${open.html_url}`;
   }
 
-  return { repo, api, push, fetchRef, upsertPullRequest, closePullRequest };
+  return { repo, api, push, fetchRef, openPullRequest, upsertPullRequest, mergePullRequest, closePullRequest };
 }

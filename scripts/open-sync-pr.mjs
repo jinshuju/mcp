@@ -5,6 +5,7 @@
 //
 // Usage, in a Gitea Actions job after `npm run spec:update`:
 //   GITEA_TOKEN=… PR_TITLE=… PR_BODY=… node scripts/open-sync-pr.mjs
+// The token is the bot's: a pull request opened or pushed to with the job token runs no CI.
 // The base branch is the job's GITHUB_REF_NAME. Does nothing when the working tree is clean.
 import { git, gitea, required } from './gitea.mjs';
 
@@ -19,6 +20,6 @@ console.log(
     base: required('GITHUB_REF_NAME'),
     title: required('PR_TITLE'),
     body: process.env.PR_BODY ?? '',
-    label: 'openapi-sync'
+    labels: ['openapi-sync', 'skip-code-review']
   })
 );

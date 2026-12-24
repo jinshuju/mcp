@@ -198,7 +198,7 @@ async function deployPullRequest() {
       base: base(),
       title,
       body: `:robot: Merging this pull request deploys main as ${version} (deploy.yml); nothing is tagged or published.\n\n${landed}\n`,
-      label: 'skip-code-review'
+      labels: ['skip-code-review']
     })
   );
 }
