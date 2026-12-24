@@ -78212,6 +78212,13 @@
     "type": "string",
     "description": "Token of the related table; must be another table, and you need manage permission on it"
    },
+   "display_api_code": {
+    "type": [
+     "string",
+     "null"
+    ],
+    "description": "api_code, in the related table, of the column its rows are shown and searched by: a text, number, mobile, email, sequence, single choice or formula column. Defaults to the first such column"
+   },
    "paired": {
     "type": "boolean",
     "description": "Two-way relation, on by default; when on, a reverse column is created in the related table"
@@ -87734,6 +87741,13 @@
              "type": "string",
              "description": "Token of the related table; must be another table, and you need manage permission on it"
             },
+            "display_api_code": {
+             "type": [
+              "string",
+              "null"
+             ],
+             "description": "api_code, in the related table, of the column its rows are shown and searched by: a text, number, mobile, email, sequence, single choice or formula column. Defaults to the first such column"
+            },
             "paired": {
              "type": "boolean",
              "description": "Two-way relation, on by default; when on, a reverse column is created in the related table"
@@ -89337,7 +89351,7 @@
      "boolean",
      "null"
     ],
-    "description": "Takes effect on relation columns only and is ignored on others. When true, no list is shown and a filler must type to find a related record; a single-line text, multi-line text, name, mobile, email, telephone, ID card, link or serial number display column must match the typed value in full"
+    "description": "Takes effect on relation columns only and is ignored on others. When true, no list is shown and a filler must type to find a related record; a single-line text, multi-line text, name, mobile, email, telephone, ID card, link, serial number, single choice or text-result formula display column must match the typed value in full"
    }
   },
   "additionalProperties": false
@@ -89656,7 +89670,7 @@
         "boolean",
         "null"
        ],
-       "description": "Takes effect on relation columns only and is ignored on others. When true, no list is shown and a filler must type to find a related record; a single-line text, multi-line text, name, mobile, email, telephone, ID card, link or serial number display column must match the typed value in full"
+       "description": "Takes effect on relation columns only and is ignored on others. When true, no list is shown and a filler must type to find a related record; a single-line text, multi-line text, name, mobile, email, telephone, ID card, link, serial number, single choice or text-result formula display column must match the typed value in full"
       }
      },
      "additionalProperties": false
@@ -112797,6 +112811,7 @@
    "notes",
    "private",
    "related_form_token",
+   "display_api_code",
    "paired",
    "related_label",
    "api_code_alias",
@@ -112827,6 +112842,12 @@
    },
    "related_form_token": {
     "type": "string"
+   },
+   "display_api_code": {
+    "type": [
+     "string",
+     "null"
+    ]
    },
    "paired": {
     "type": "boolean"
@@ -112958,6 +112979,13 @@
    "related_form_token": {
     "type": "string",
     "description": "Token of the related table; must be another table, and you need manage permission on it"
+   },
+   "display_api_code": {
+    "type": [
+     "string",
+     "null"
+    ],
+    "description": "api_code, in the related table, of the column its rows are shown and searched by: a text, number, mobile, email, sequence, single choice or formula column. Defaults to the first such column"
    },
    "paired": {
     "type": "boolean",
@@ -129446,6 +129474,7 @@
      "notes",
      "private",
      "related_form_token",
+     "display_api_code",
      "paired",
      "related_label",
      "api_code_alias",
@@ -129476,6 +129505,12 @@
      },
      "related_form_token": {
       "type": "string"
+     },
+     "display_api_code": {
+      "type": [
+       "string",
+       "null"
+      ]
      },
      "paired": {
       "type": "boolean"
@@ -131804,6 +131839,13 @@
       "type": "string",
       "description": "Token of the related table; must be another table, and you need manage permission on it"
      },
+     "display_api_code": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "api_code, in the related table, of the column its rows are shown and searched by: a text, number, mobile, email, sequence, single choice or formula column. Defaults to the first such column"
+     },
      "paired": {
       "type": "boolean",
       "description": "Two-way relation, on by default; when on, a reverse column is created in the related table"
@@ -133992,6 +134034,13 @@
         "related_form_token": {
          "type": "string",
          "description": "Token of the related table; must be another table, and you need manage permission on it"
+        },
+        "display_api_code": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "description": "api_code, in the related table, of the column its rows are shown and searched by: a text, number, mobile, email, sequence, single choice or formula column. Defaults to the first such column"
         },
         "paired": {
          "type": "boolean",
