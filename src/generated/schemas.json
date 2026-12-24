@@ -16,7 +16,7 @@
        "repeatable_by_day",
        "custom_repeatable"
       ],
-      "description": "Limit type; custom_repeatable is a paid feature"
+      "description": "Limit type; a new or changed custom_repeatable limit needs a plan that includes it, or 402"
      },
      "condition": {
       "type": "string",
@@ -26,7 +26,7 @@
        "by_device",
        "by_fields"
       ],
-      "description": "What identifies the same submitter; by_fields is a paid feature. Cleared when fill_type is unlimited. With by_weixin the form is filled in only inside WeChat (weixin_limited turns on, and passing weixin_limited false is refused), and a form that collects no WeChat info starts collecting the submitter's openid through Jinshuju's official account unless weixin_collect_way is passed too; changing condition later turns neither off"
+      "description": "What identifies the same submitter; a new or changed by_fields limit needs a plan that includes it, or 402. Cleared when fill_type is unlimited. With by_weixin the form is filled in only inside WeChat (weixin_limited turns on, and passing weixin_limited false is refused), and a form that collects no WeChat info starts collecting the submitter's openid through Jinshuju's official account unless weixin_collect_way is passed too; changing condition later turns neither off"
      },
      "cycle_period": {
       "type": "string",
@@ -593,7 +593,7 @@
        "string",
        "null"
       ],
-      "description": "The Jiri conversation this version was delivered in, the last one to change the artifact; null unless the current user delivered it"
+      "description": "The Jiri conversation this version was delivered in, the last one to change the artifact, or for a version restored from an earlier one the conversation that delivered that one; null unless the current user delivered it"
      },
      "download_url": {
       "type": [
@@ -706,7 +706,8 @@
      "required": [
       "field_api_code",
       "field_label",
-      "fuzzy"
+      "fuzzy",
+      "sms_verification"
      ],
      "properties": {
       "field_api_code": {
@@ -719,6 +720,10 @@
       "fuzzy": {
        "type": "boolean",
        "description": "Matches rows whose value contains what the visitor gives, rather than equals it"
+      },
+      "sms_verification": {
+       "type": "boolean",
+       "description": "The visitor confirms this mobile with an SMS code before any row is returned"
       }
      }
     }
@@ -728,9 +733,30 @@
  "ArtifactDataSourceListResponse": {
   "type": "object",
   "required": [
+   "id",
+   "artifact_id",
+   "version",
    "data"
   ],
   "properties": {
+   "id": {
+    "type": "string",
+    "description": "The id of the version read; an artifact id in the path reads its latest version, whose id this is"
+   },
+   "artifact_id": {
+    "type": [
+     "string",
+     "null"
+    ],
+    "description": "The id of the artifact the version belongs to; null for a version stored before artifacts were grouped"
+   },
+   "version": {
+    "type": [
+     "integer",
+     "null"
+    ],
+    "description": "The version number; null for a version stored before artifacts were numbered"
+   },
    "data": {
     "type": "array",
     "items": {
@@ -840,7 +866,8 @@
            "required": [
             "field_api_code",
             "field_label",
-            "fuzzy"
+            "fuzzy",
+            "sms_verification"
            ],
            "properties": {
             "field_api_code": {
@@ -853,6 +880,10 @@
             "fuzzy": {
              "type": "boolean",
              "description": "Matches rows whose value contains what the visitor gives, rather than equals it"
+            },
+            "sms_verification": {
+             "type": "boolean",
+             "description": "The visitor confirms this mobile with an SMS code before any row is returned"
             }
            }
           }
@@ -1128,7 +1159,7 @@
           "string",
           "null"
          ],
-         "description": "The Jiri conversation this version was delivered in, the last one to change the artifact; null unless the current user delivered it"
+         "description": "The Jiri conversation this version was delivered in, the last one to change the artifact, or for a version restored from an earlier one the conversation that delivered that one; null unless the current user delivered it"
         },
         "download_url": {
          "type": [
@@ -6873,7 +6904,7 @@
         "string",
         "null"
        ],
-       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "description_url": {
        "type": [
@@ -6881,11 +6912,11 @@
         "null"
        ],
        "format": "uri",
-       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "is_other": {
        "type": "boolean",
-       "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+       "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
       },
       "allow_extended_text": {
        "type": "boolean",
@@ -7264,7 +7295,7 @@
         "string",
         "null"
        ],
-       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "description_url": {
        "type": [
@@ -7272,11 +7303,11 @@
         "null"
        ],
        "format": "uri",
-       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "is_other": {
        "type": "boolean",
-       "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+       "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
       },
       "allow_extended_text": {
        "type": "boolean",
@@ -8149,7 +8180,7 @@
      "string",
      "null"
     ],
-    "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+    "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
    },
    "description_url": {
     "type": [
@@ -8157,11 +8188,11 @@
      "null"
     ],
     "format": "uri",
-    "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+    "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
    },
    "is_other": {
     "type": "boolean",
-    "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+    "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
    },
    "allow_extended_text": {
     "type": "boolean",
@@ -8250,7 +8281,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -8258,11 +8289,11 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "is_other": {
          "type": "boolean",
-         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
         },
         "allow_extended_text": {
          "type": "boolean",
@@ -8427,7 +8458,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -8435,7 +8466,7 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "image_url": {
          "type": "string",
@@ -8617,7 +8648,7 @@
       "status",
       "registered_capital",
       "established_on",
-      "address",
+      "invoice_address",
       "bank_name",
       "bank_account"
      ]
@@ -9236,7 +9267,7 @@
         "status",
         "registered_capital",
         "established_on",
-        "address",
+        "invoice_address",
         "bank_name",
         "bank_account",
         "state",
@@ -9293,7 +9324,7 @@
         "status",
         "registered_capital",
         "established_on",
-        "address",
+        "invoice_address",
         "bank_name",
         "bank_account"
        ]
@@ -9366,7 +9397,7 @@
       "status",
       "registered_capital",
       "established_on",
-      "address",
+      "invoice_address",
       "bank_name",
       "bank_account",
       "state",
@@ -10577,7 +10608,7 @@
         "string",
         "null"
        ],
-       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "description_url": {
        "type": [
@@ -10585,11 +10616,11 @@
         "null"
        ],
        "format": "uri",
-       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "is_other": {
        "type": "boolean",
-       "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+       "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
       },
       "allow_extended_text": {
        "type": "boolean",
@@ -10813,7 +10844,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -10821,11 +10852,11 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "is_other": {
          "type": "boolean",
-         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
         },
         "allow_extended_text": {
          "type": "boolean",
@@ -11577,7 +11608,7 @@
            "string",
            "null"
           ],
-          "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+          "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
          },
          "description_url": {
           "type": [
@@ -11585,11 +11616,11 @@
            "null"
           ],
           "format": "uri",
-          "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+          "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
          },
          "is_other": {
           "type": "boolean",
-          "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+          "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
          },
          "allow_extended_text": {
           "type": "boolean",
@@ -12491,7 +12522,7 @@
         "string",
         "null"
        ],
-       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "description_url": {
        "type": [
@@ -12499,11 +12530,11 @@
         "null"
        ],
        "format": "uri",
-       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "is_other": {
        "type": "boolean",
-       "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+       "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
       },
       "allow_extended_text": {
        "type": "boolean",
@@ -13079,7 +13110,7 @@
         "string",
         "null"
        ],
-       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "description_url": {
        "type": [
@@ -13087,11 +13118,11 @@
         "null"
        ],
        "format": "uri",
-       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "is_other": {
        "type": "boolean",
-       "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+       "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
       },
       "allow_extended_text": {
        "type": "boolean",
@@ -15470,7 +15501,7 @@
  },
  "EntryInput": {
   "type": "object",
-  "description": "Field values for writing an entry, keyed by field api_code or api_code_alias. Unknown keys and non-writable fields (signature, formula; on update also audio) are ignored.\nChoice fields take the choice api_code or the choice label; see the table below for cascading drop-downs and choice extra text. Number fields accept a number or a numeric string.\nAn update takes back a value as an entry read returns it (`EntryData`).\nA value in another shape than the table gives (an object where text goes, an hour past 23, a cascade level not under the one above) is refused, not dropped.\n\n| Field | How to write |\n|---|---|\n| Single-line / multi-line text, name, mobile, email, phone, website, ID card | String |\n| Single choice, drop-down | `\"choice api_code\"` or `\"choice label\"`; extra text via `\"<api_code>_extended_text\": {\"<choice>\": \"extra text\"}`, \"Other\" text via `\"<api_code>_other\": \"...\"` |\n| Multiple choice | Array, items as above; a single choice may be sent alone |\n| Image single choice / image multiple choice | Choice api_code or label (string / array) |\n| Cascading drop-down | `{\"level_1\": \"...\", \"level_2\": \"...\"}` (api_code or label) |\n| Number, rating, NPS | Number |\n| Yes/No | Boolean |\n| Date | `\"2012-12-25\"` or `\"2012-12-25 12:13:15\"` (Beijing time, UTC+8) |\n| Time | `{\"hour\": \"12\", \"minute\": \"15\"}`, or `\"12:15\"` / `\"12:15:30\"` as it is read back |\n| Address | `{\"province\",\"city\",\"district\",\"street\"}` |\n| Geolocation | `{\"longitude\",\"latitude\",\"address\"}` |\n| File upload (multiple allowed) | Array; each item is one of: the id of an uploaded attachment; the download URL of an attachment already on this form (to keep it); `{\"base64\": \"...\", \"file_name\": \"a.png\", \"content_type\": \"image/png\"}` (≤ 5MB; `base64` may also be a data URI) |\n| Goods | `[{\"value\": \"goods item api_code\", \"number\": 2, \"specification\": {\"spec dimension\": \"option\"}?}]`, or the items as read back (by `name`, with `spec`) |\n| Matrix fill-in / matrix scale | `{\"<statement api_code>\": {\"<column api_code>\": value}}`, or `[{\"statement\", \"dimensions\"}]` as read back (by statement and column label) |\n| Matrix single choice | `{\"<statement api_code>\": \"choice api_code or label\"}`, or `[{\"statement\", \"choice\"}]` as read back |\n| Table | `[{\"<column api_code or label>\": value}, ...]`; attachment columns are written like file upload |\n| Inline blanks | `{\"<sub-field api_code>\": \"...\"}` |\n| Ranking | Ordered array `[\"choice api_code or label\", ...]`, or `[{\"rank\", \"choice\"}]` as read back |\n| Form association | token / id of the associated entry, or a display value matched by the association key (an array for multiple association keys); a value naming no entry is refused |\n| Reservation | `[{\"api_code\": \"item\", \"scheduled_at\": \"2021-04-26\", \"end_at\"?: \"...\", \"number\": 1}]` |\n| Color mark | `\"color_mark\": \"color_1\"`: a color's api_code or its zh-CN name: `color_1` (`浅黄色`), `color_2` (`浅绿色`), `color_3` (`浅粉色`), `color_4` (`浅米色`), `color_5` (`浅紫色`), `color_6` (`深黄色`), `color_7` (`深绿色`), `color_8` (`深粉色`), `color_9` (`深米色`), `color_10` (`深紫色`); `null` or `\"\"` leaves the entry without a mark; any other value is refused (400, or that row's error in a batch) |\n| Mobile number taking international numbers | A mainland China number alone; a number of another country or region also needs `\"<api_code>_intl_mobile_no_country_id\"` (such as `\"US\"`) and `\"<api_code>_intl_mobile_no_country_code\"` (such as `\"1\"`) |\n",
+  "description": "Field values for writing an entry, keyed by field api_code or api_code_alias. Unknown keys and non-writable fields (signature, formula; on update also audio) are ignored.\nChoice fields take the choice api_code or the choice label; see the table below for cascading drop-downs and choice extra text. Number fields accept a number or a numeric string.\nAn update takes back a value as an entry read returns it (`EntryData`).\nA value in another shape than the table gives (an object where text goes, an hour past 23, a cascade level not under the one above) is refused, not dropped.\n\n| Field | How to write |\n|---|---|\n| Single-line / multi-line text, name, mobile, email, phone, website, ID card | String |\n| Single choice, drop-down | `\"choice api_code\"` or `\"choice label\"`; extra text via `\"<api_code>_extended_text\": {\"<choice>\": \"extra text\"}`, \"Other\" text via `\"<api_code>_other\": \"...\"` |\n| Multiple choice | Array, items as above; a single choice may be sent alone |\n| Image single choice / image multiple choice | Choice api_code or label (string / array) |\n| Cascading drop-down | `{\"level_1\": \"...\", \"level_2\": \"...\"}` (api_code or label) |\n| Number, rating, NPS | Number |\n| Yes/No | Boolean |\n| Date | `\"2012-12-25\"` or `\"2012-12-25 12:13:15\"` (Beijing time, UTC+8) |\n| Time | `{\"hour\": \"12\", \"minute\": \"15\"}`, or `\"12:15\"` / `\"12:15:30\"` as it is read back |\n| Address | `{\"province\",\"city\",\"district\",\"street\"}` |\n| Geolocation | `{\"longitude\",\"latitude\",\"address\"}` |\n| File upload (multiple allowed) | Array; each item is one of: the id of an uploaded attachment; the download URL of an attachment already on this form (to keep it); `{\"base64\": \"...\", \"file_name\": \"a.png\", \"content_type\": \"image/png\"}` (≤ 5MB; `base64` may also be a data URI) |\n| Goods | `[{\"value\": \"goods item api_code\", \"number\": 2, \"specification\": {\"spec dimension\": \"option\"}?}]`, or the items as read back (by `name`, with `spec`) |\n| Matrix fill-in / matrix scale | `{\"<statement api_code>\": {\"<column api_code>\": value}}`, or `[{\"statement\", \"dimensions\"}]` as read back (by statement and column label) |\n| Matrix single choice | `{\"<statement api_code>\": \"choice api_code or label\"}`, or `[{\"statement\", \"choice\"}]` as read back |\n| Table | `[{\"<column api_code or label>\": value}, ...]`; attachment columns are written like file upload |\n| Inline blanks | `{\"<sub-field api_code>\": \"...\"}` |\n| Ranking | Ordered array `[\"choice api_code or label\", ...]`, or `[{\"rank\", \"choice\"}]` as read back |\n| Form association | token / id of the associated entry, or a display value matched by the association key (an array for multiple association keys); a value naming no entry is refused |\n| Reservation | `[{\"api_code\": \"item\", \"scheduled_at\": \"2021-04-26\", \"end_at\"?: \"...\", \"number\": 1}]` |\n| Color mark | `\"color_mark\": \"color_1\"`: a color's api_code or its zh-CN name: `color_1` (`浅黄色`), `color_2` (`浅绿色`), `color_3` (`浅粉色`), `color_4` (`浅米色`), `color_5` (`浅紫色`), `color_6` (`深黄色`), `color_7` (`深绿色`), `color_8` (`深粉色`), `color_9` (`深米色`), `color_10` (`深紫色`); `null` or `\"\"` leaves the entry without a mark; any other value is refused (400, or that row's error in a batch); on a plan without `color_mark`, setting or changing a mark is refused with 402 (the whole request in a batch), while keeping the entry's current mark or clearing it still works |\n| Mobile number taking international numbers | A mainland China number alone; a number of another country or region also needs `\"<api_code>_intl_mobile_no_country_id\"` (such as `\"US\"`) and `\"<api_code>_intl_mobile_no_country_code\"` (such as `\"1\"`) |\n",
   "additionalProperties": true,
   "examples": [
    {
@@ -18062,7 +18093,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -18070,11 +18101,11 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "is_other": {
          "type": "boolean",
-         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
         },
         "allow_extended_text": {
          "type": "boolean",
@@ -18317,7 +18348,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -18325,11 +18356,11 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "is_other": {
          "type": "boolean",
-         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
         },
         "allow_extended_text": {
          "type": "boolean",
@@ -18626,7 +18657,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -18634,11 +18665,11 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "is_other": {
          "type": "boolean",
-         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
         },
         "allow_extended_text": {
          "type": "boolean",
@@ -19151,7 +19182,7 @@
                "string",
                "null"
               ],
-              "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+              "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
              },
              "description_url": {
               "type": [
@@ -19159,11 +19190,11 @@
                "null"
               ],
               "format": "uri",
-              "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+              "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
              },
              "is_other": {
               "type": "boolean",
-              "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+              "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
              },
              "allow_extended_text": {
               "type": "boolean",
@@ -19915,7 +19946,7 @@
                 "string",
                 "null"
                ],
-               "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+               "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
               },
               "description_url": {
                "type": [
@@ -19923,11 +19954,11 @@
                 "null"
                ],
                "format": "uri",
-               "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+               "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
               },
               "is_other": {
                "type": "boolean",
-               "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+               "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
               },
               "allow_extended_text": {
                "type": "boolean",
@@ -21736,7 +21767,7 @@
                "string",
                "null"
               ],
-              "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+              "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
              },
              "description_url": {
               "type": [
@@ -21744,11 +21775,11 @@
                "null"
               ],
               "format": "uri",
-              "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+              "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
              },
              "is_other": {
               "type": "boolean",
-              "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+              "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
              },
              "allow_extended_text": {
               "type": "boolean",
@@ -22500,7 +22531,7 @@
                 "string",
                 "null"
                ],
-               "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+               "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
               },
               "description_url": {
                "type": [
@@ -22508,11 +22539,11 @@
                 "null"
                ],
                "format": "uri",
-               "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+               "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
               },
               "is_other": {
                "type": "boolean",
-               "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+               "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
               },
               "allow_extended_text": {
                "type": "boolean",
@@ -24240,7 +24271,7 @@
       "items": {
        "type": "string"
       },
-      "description": "api_code of the fields to display"
+      "description": "api_code of the fields to display; on a plan with form associations, more than its quota is refused with 402, and a plan without them saves the field and lists it in unusable_features"
      },
      "masked_display_field_api_codes": {
       "type": "array",
@@ -24262,7 +24293,7 @@
      },
      "associated_form_token": {
       "type": "string",
-      "description": "Token of the associated form"
+      "description": "Token of the associated form or table; a table gets a read-only relation column listing the entries that pick each of its rows"
      },
      "associated_field_api_codes": {
       "type": "array",
@@ -24275,7 +24306,7 @@
      },
      "privacy_safe": {
       "type": "boolean",
-      "description": "Privacy protection of the association: the fill page lists none of the associated form's records and offers only the ones matching what the filler types, which has to be the exact value when the key is a text, name, mobile, email, telephone or ID card field. It masks nothing; masked_display_field_api_codes masks the values of display fields"
+      "description": "Privacy protection of the association: the fill page lists none of the associated form's records and offers only the ones matching what the filler types, which has to be the exact value when the key is a text, name, mobile, email, telephone or ID card field, or a text, link or sequence column of a table. It masks nothing; masked_display_field_api_codes masks the values of display fields"
      },
      "scope_conditions": {
       "type": "array",
@@ -24290,7 +24321,7 @@
        "properties": {
         "trigger": {
          "type": "string",
-         "description": "A field of the associated form, as `GET /forms/{associated_form_token}/condition_triggerable_fields` lists it"
+         "description": "A field of the associated form, as `GET /forms/{associated_form_token}/condition_triggerable_fields?fields_context=form_association` lists it"
         },
         "operator": {
          "type": "string",
@@ -24504,7 +24535,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -24512,7 +24543,7 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "image_url": {
          "type": "string",
@@ -24761,7 +24792,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -24769,7 +24800,7 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "image_url": {
          "type": "string",
@@ -25660,7 +25691,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -25668,11 +25699,11 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "is_other": {
          "type": "boolean",
-         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
         },
         "allow_extended_text": {
          "type": "boolean",
@@ -25976,7 +26007,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -25984,11 +26015,11 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "is_other": {
          "type": "boolean",
-         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
         },
         "allow_extended_text": {
          "type": "boolean",
@@ -26393,7 +26424,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -26401,7 +26432,7 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "image_url": {
          "type": "string",
@@ -26711,7 +26742,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -26719,7 +26750,7 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "image_url": {
          "type": "string",
@@ -27073,7 +27104,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -27081,11 +27112,11 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "is_other": {
          "type": "boolean",
-         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
         },
         "allow_extended_text": {
          "type": "boolean",
@@ -29462,7 +29493,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -29470,11 +29501,11 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "is_other": {
          "type": "boolean",
-         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
         },
         "allow_extended_text": {
          "type": "boolean",
@@ -29717,7 +29748,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -29725,11 +29756,11 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "is_other": {
          "type": "boolean",
-         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
         },
         "allow_extended_text": {
          "type": "boolean",
@@ -30026,7 +30057,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -30034,11 +30065,11 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "is_other": {
          "type": "boolean",
-         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
         },
         "allow_extended_text": {
          "type": "boolean",
@@ -30551,7 +30582,7 @@
                "string",
                "null"
               ],
-              "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+              "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
              },
              "description_url": {
               "type": [
@@ -30559,11 +30590,11 @@
                "null"
               ],
               "format": "uri",
-              "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+              "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
              },
              "is_other": {
               "type": "boolean",
-              "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+              "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
              },
              "allow_extended_text": {
               "type": "boolean",
@@ -31315,7 +31346,7 @@
                 "string",
                 "null"
                ],
-               "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+               "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
               },
               "description_url": {
                "type": [
@@ -31323,11 +31354,11 @@
                 "null"
                ],
                "format": "uri",
-               "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+               "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
               },
               "is_other": {
                "type": "boolean",
-               "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+               "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
               },
               "allow_extended_text": {
                "type": "boolean",
@@ -33136,7 +33167,7 @@
                "string",
                "null"
               ],
-              "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+              "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
              },
              "description_url": {
               "type": [
@@ -33144,11 +33175,11 @@
                "null"
               ],
               "format": "uri",
-              "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+              "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
              },
              "is_other": {
               "type": "boolean",
-              "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+              "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
              },
              "allow_extended_text": {
               "type": "boolean",
@@ -33900,7 +33931,7 @@
                 "string",
                 "null"
                ],
-               "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+               "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
               },
               "description_url": {
                "type": [
@@ -33908,11 +33939,11 @@
                 "null"
                ],
                "format": "uri",
-               "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+               "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
               },
               "is_other": {
                "type": "boolean",
-               "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+               "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
               },
               "allow_extended_text": {
                "type": "boolean",
@@ -35443,7 +35474,7 @@
       "items": {
        "type": "string"
       },
-      "description": "api_code of the fields to display"
+      "description": "api_code of the fields to display; on a plan with form associations, more than its quota is refused with 402, and a plan without them saves the field and lists it in unusable_features"
      },
      "masked_display_field_api_codes": {
       "type": "array",
@@ -35465,7 +35496,7 @@
      },
      "associated_form_token": {
       "type": "string",
-      "description": "Token of the associated form"
+      "description": "Token of the associated form or table; a table gets a read-only relation column listing the entries that pick each of its rows"
      },
      "associated_field_api_codes": {
       "type": "array",
@@ -35478,7 +35509,7 @@
      },
      "privacy_safe": {
       "type": "boolean",
-      "description": "Privacy protection of the association: the fill page lists none of the associated form's records and offers only the ones matching what the filler types, which has to be the exact value when the key is a text, name, mobile, email, telephone or ID card field. It masks nothing; masked_display_field_api_codes masks the values of display fields"
+      "description": "Privacy protection of the association: the fill page lists none of the associated form's records and offers only the ones matching what the filler types, which has to be the exact value when the key is a text, name, mobile, email, telephone or ID card field, or a text, link or sequence column of a table. It masks nothing; masked_display_field_api_codes masks the values of display fields"
      },
      "scope_conditions": {
       "type": "array",
@@ -35493,7 +35524,7 @@
        "properties": {
         "trigger": {
          "type": "string",
-         "description": "A field of the associated form, as `GET /forms/{associated_form_token}/condition_triggerable_fields` lists it"
+         "description": "A field of the associated form, as `GET /forms/{associated_form_token}/condition_triggerable_fields?fields_context=form_association` lists it"
         },
         "operator": {
          "type": "string",
@@ -35707,7 +35738,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -35715,7 +35746,7 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "image_url": {
          "type": "string",
@@ -35964,7 +35995,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -35972,7 +36003,7 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "image_url": {
          "type": "string",
@@ -36863,7 +36894,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -36871,11 +36902,11 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "is_other": {
          "type": "boolean",
-         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
         },
         "allow_extended_text": {
          "type": "boolean",
@@ -37179,7 +37210,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -37187,11 +37218,11 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "is_other": {
          "type": "boolean",
-         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
         },
         "allow_extended_text": {
          "type": "boolean",
@@ -37596,7 +37627,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -37604,7 +37635,7 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "image_url": {
          "type": "string",
@@ -37914,7 +37945,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -37922,7 +37953,7 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "image_url": {
          "type": "string",
@@ -38276,7 +38307,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -38284,11 +38315,11 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "is_other": {
          "type": "boolean",
-         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
         },
         "allow_extended_text": {
          "type": "boolean",
@@ -38591,7 +38622,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -38599,11 +38630,11 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "is_other": {
          "type": "boolean",
-         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
         },
         "allow_extended_text": {
          "type": "boolean",
@@ -39579,7 +39610,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -39587,11 +39618,11 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "is_other": {
          "type": "boolean",
-         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
         },
         "allow_extended_text": {
          "type": "boolean",
@@ -39830,7 +39861,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -39838,11 +39869,11 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "is_other": {
          "type": "boolean",
-         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
         },
         "allow_extended_text": {
          "type": "boolean",
@@ -51145,7 +51176,7 @@
        "properties": {
         "trigger": {
          "type": "string",
-         "description": "A field of the associated form, as `GET /forms/{associated_form_token}/condition_triggerable_fields` lists it"
+         "description": "A field of the associated form, as `GET /forms/{associated_form_token}/condition_triggerable_fields?fields_context=form_association` lists it"
         },
         "operator": {
          "type": "string",
@@ -58650,6 +58681,13 @@
         "null"
        ]
       },
+      "image_urls": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "description": "URLs of the item's images, as its fill page shows them"
+      },
       "inventory": {
        "type": [
         "integer",
@@ -59502,7 +59540,7 @@
      "string",
      "null"
     ],
-    "description": "Form association: token of the associated form"
+    "description": "Form association: token of the associated form or table"
    },
    "associated_field_api_code": {
     "type": "string",
@@ -63126,7 +63164,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -63134,11 +63172,11 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "is_other": {
          "type": "boolean",
-         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
         },
         "allow_extended_text": {
          "type": "boolean",
@@ -63381,7 +63419,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -63389,11 +63427,11 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "is_other": {
          "type": "boolean",
-         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
         },
         "allow_extended_text": {
          "type": "boolean",
@@ -63690,7 +63728,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -63698,11 +63736,11 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "is_other": {
          "type": "boolean",
-         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
         },
         "allow_extended_text": {
          "type": "boolean",
@@ -64215,7 +64253,7 @@
                "string",
                "null"
               ],
-              "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+              "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
              },
              "description_url": {
               "type": [
@@ -64223,11 +64261,11 @@
                "null"
               ],
               "format": "uri",
-              "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+              "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
              },
              "is_other": {
               "type": "boolean",
-              "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+              "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
              },
              "allow_extended_text": {
               "type": "boolean",
@@ -64979,7 +65017,7 @@
                 "string",
                 "null"
                ],
-               "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+               "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
               },
               "description_url": {
                "type": [
@@ -64987,11 +65025,11 @@
                 "null"
                ],
                "format": "uri",
-               "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+               "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
               },
               "is_other": {
                "type": "boolean",
-               "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+               "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
               },
               "allow_extended_text": {
                "type": "boolean",
@@ -66800,7 +66838,7 @@
                "string",
                "null"
               ],
-              "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+              "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
              },
              "description_url": {
               "type": [
@@ -66808,11 +66846,11 @@
                "null"
               ],
               "format": "uri",
-              "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+              "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
              },
              "is_other": {
               "type": "boolean",
-              "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+              "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
              },
              "allow_extended_text": {
               "type": "boolean",
@@ -67564,7 +67602,7 @@
                 "string",
                 "null"
                ],
-               "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+               "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
               },
               "description_url": {
                "type": [
@@ -67572,11 +67610,11 @@
                 "null"
                ],
                "format": "uri",
-               "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+               "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
               },
               "is_other": {
                "type": "boolean",
-               "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+               "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
               },
               "allow_extended_text": {
                "type": "boolean",
@@ -69304,7 +69342,7 @@
       "items": {
        "type": "string"
       },
-      "description": "api_code of the fields to display"
+      "description": "api_code of the fields to display; on a plan with form associations, more than its quota is refused with 402, and a plan without them saves the field and lists it in unusable_features"
      },
      "masked_display_field_api_codes": {
       "type": "array",
@@ -69326,7 +69364,7 @@
      },
      "associated_form_token": {
       "type": "string",
-      "description": "Token of the associated form"
+      "description": "Token of the associated form or table; a table gets a read-only relation column listing the entries that pick each of its rows"
      },
      "associated_field_api_codes": {
       "type": "array",
@@ -69339,7 +69377,7 @@
      },
      "privacy_safe": {
       "type": "boolean",
-      "description": "Privacy protection of the association: the fill page lists none of the associated form's records and offers only the ones matching what the filler types, which has to be the exact value when the key is a text, name, mobile, email, telephone or ID card field. It masks nothing; masked_display_field_api_codes masks the values of display fields"
+      "description": "Privacy protection of the association: the fill page lists none of the associated form's records and offers only the ones matching what the filler types, which has to be the exact value when the key is a text, name, mobile, email, telephone or ID card field, or a text, link or sequence column of a table. It masks nothing; masked_display_field_api_codes masks the values of display fields"
      },
      "scope_conditions": {
       "type": "array",
@@ -69354,7 +69392,7 @@
        "properties": {
         "trigger": {
          "type": "string",
-         "description": "A field of the associated form, as `GET /forms/{associated_form_token}/condition_triggerable_fields` lists it"
+         "description": "A field of the associated form, as `GET /forms/{associated_form_token}/condition_triggerable_fields?fields_context=form_association` lists it"
         },
         "operator": {
          "type": "string",
@@ -69568,7 +69606,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -69576,7 +69614,7 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "image_url": {
          "type": "string",
@@ -69825,7 +69863,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -69833,7 +69871,7 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "image_url": {
          "type": "string",
@@ -71101,6 +71139,13 @@
          "null"
         ]
        },
+       "image_urls": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "URLs of the item's images, as its fill page shows them"
+       },
        "inventory": {
         "type": [
          "integer",
@@ -71953,7 +71998,7 @@
       "string",
       "null"
      ],
-     "description": "Form association: token of the associated form"
+     "description": "Form association: token of the associated form or table"
     },
     "associated_field_api_code": {
      "type": "string",
@@ -74406,7 +74451,7 @@
    },
    "structure_specs": {
     "type": "object",
-    "description": "What each key of `structure` may hold, keyed by structure key, as the JSON Schema the create request validates it against, with every `$ref` followed; read the keys a nested item takes here. A key the request schema does not define is left out",
+    "description": "What each key of `structure` may hold, keyed by structure key, as the JSON Schema the create request validates it against, with every `$ref` followed; read the keys a nested item takes here. `choices` lists only the keys a choice of this type takes, where the request schema is shared by several types. A key the request schema does not define is left out",
     "additionalProperties": {
      "type": "object"
     }
@@ -74535,7 +74580,7 @@
       },
       "structure_specs": {
        "type": "object",
-       "description": "What each key of `structure` may hold, keyed by structure key, as the JSON Schema the create request validates it against, with every `$ref` followed; read the keys a nested item takes here. A key the request schema does not define is left out",
+       "description": "What each key of `structure` may hold, keyed by structure key, as the JSON Schema the create request validates it against, with every `$ref` followed; read the keys a nested item takes here. `choices` lists only the keys a choice of this type takes, where the request schema is shared by several types. A key the request schema does not define is left out",
        "additionalProperties": {
         "type": "object"
        }
@@ -74640,7 +74685,7 @@
      "LookupField",
      "RollupField"
     ],
-    "description": "Change the field to this type, keeping its api_code and entries and converting the values; a change that would clear data needs confirm_data_loss. The target is a FieldInput type (a TableColumnInput type on a table); the field's current type changes nothing. A selection field changed to RadioButton, DropDown or ImageRadioButton keeps only its first selected choice. Exam questions and customized fields (Department / Grade) cannot change type in place; remove the field and add a new one instead"
+    "description": "Change the field to this type, keeping its api_code and entries and converting the values; a change that would clear data needs confirm_data_loss. The target is a FieldInput type (a TableColumnInput type on a table); the field's current type changes nothing. A selection field changed to RadioButton, DropDown or ImageRadioButton keeps only its first selected choice. Exam questions and customized fields (Department / Grade) cannot change type in place; remove the field and add a new one instead. The output fields of a data enhancement cannot change type either; untick their outputs through /forms/{form_token}/data_enhancements/{id} instead"
    },
    "confirm_data_loss": {
     "type": "boolean",
@@ -75744,7 +75789,7 @@
         "string",
         "null"
        ],
-       "description": "Keeps the identity of the item on edit; when left out, an existing item is matched by name"
+       "description": "Keeps the identity of the item on edit; when left out, an existing item is matched by name. Cannot contain `.` or start with `$`"
       },
       "description": {
        "type": [
@@ -75834,7 +75879,7 @@
            "string",
            "null"
           ],
-          "description": "Keeps the identity on edit"
+          "description": "Keeps the identity on edit; cannot contain `.` or start with `$`"
          },
          "label": {
           "type": "string",
@@ -75858,7 +75903,7 @@
               "string",
               "null"
              ],
-             "description": "Generated when left out; customized marks a custom amount option"
+             "description": "A code without `.`, not the text buyers see; generated for a new option when left out. customized marks a custom amount option"
             }
            }
           }
@@ -77008,7 +77053,7 @@
     "items": {
      "type": "string"
     },
-    "description": "Replaces the display fields; a display field named again keeps its settings"
+    "description": "Replaces the display fields; a display field named again keeps its settings. On a plan with form associations, adding one past its quota is refused with 402"
    },
    "masked_display_field_api_codes": {
     "type": "array",
@@ -78086,7 +78131,7 @@
    },
    "associated_form_token": {
     "type": "string",
-    "description": "Token of the associated form; while the field keeps scope_conditions, a new token needs scope_conditions for the new form in the same request, an empty array to remove them"
+    "description": "Token of the associated form or table; while the field keeps scope_conditions, a new token needs scope_conditions for the new one in the same request, an empty array to remove them"
    },
    "associated_field_api_codes": {
     "type": "array",
@@ -78099,7 +78144,7 @@
    },
    "privacy_safe": {
     "type": "boolean",
-    "description": "Privacy protection of the association: the fill page lists none of the associated form's records and offers only the ones matching what the filler types, which has to be the exact value when the key is a text, name, mobile, email, telephone or ID card field. It masks nothing; masked_display_field_api_codes masks the values of display fields"
+    "description": "Privacy protection of the association: the fill page lists none of the associated form's records and offers only the ones matching what the filler types, which has to be the exact value when the key is a text, name, mobile, email, telephone or ID card field, or a text, link or sequence column of a table. It masks nothing; masked_display_field_api_codes masks the values of display fields"
    },
    "scope_conditions": {
     "type": "array",
@@ -78190,7 +78235,7 @@
      "string",
      "null"
     ],
-    "description": "api_code, in the related table, of the column whose values are shown or computed"
+    "description": "api_code, in the related table, of the column whose values are shown or computed. Of a form read through a column listing its entries, a field keeping part of its value apart (a mobile taking international numbers, a choice with other or fill-in text) is refused, and a LookupField reads only fields of a table column type, TextField, NameField or DropDown"
    },
    "aggregation": {
     "type": [
@@ -80107,6 +80152,13 @@
             "null"
            ]
           },
+          "image_urls": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "URLs of the item's images, as its fill page shows them"
+          },
           "inventory": {
            "type": [
             "integer",
@@ -80959,7 +81011,7 @@
          "string",
          "null"
         ],
-        "description": "Form association: token of the associated form"
+        "description": "Form association: token of the associated form or table"
        },
        "associated_field_api_code": {
         "type": "string",
@@ -81495,7 +81547,7 @@
      "properties": {
       "trigger": {
        "type": "string",
-       "description": "A field of the associated form, as `GET /forms/{associated_form_token}/condition_triggerable_fields` lists it"
+       "description": "A field of the associated form, as `GET /forms/{associated_form_token}/condition_triggerable_fields?fields_context=form_association` lists it"
       },
       "operator": {
        "type": "string",
@@ -81732,7 +81784,7 @@
     "items": {
      "type": "string"
     },
-    "description": "api_code of the fields to display"
+    "description": "api_code of the fields to display; on a plan with form associations, more than its quota is refused with 402, and a plan without them saves the field and lists it in unusable_features"
    },
    "masked_display_field_api_codes": {
     "type": "array",
@@ -81754,7 +81806,7 @@
    },
    "associated_form_token": {
     "type": "string",
-    "description": "Token of the associated form"
+    "description": "Token of the associated form or table; a table gets a read-only relation column listing the entries that pick each of its rows"
    },
    "associated_field_api_codes": {
     "type": "array",
@@ -81767,7 +81819,7 @@
    },
    "privacy_safe": {
     "type": "boolean",
-    "description": "Privacy protection of the association: the fill page lists none of the associated form's records and offers only the ones matching what the filler types, which has to be the exact value when the key is a text, name, mobile, email, telephone or ID card field. It masks nothing; masked_display_field_api_codes masks the values of display fields"
+    "description": "Privacy protection of the association: the fill page lists none of the associated form's records and offers only the ones matching what the filler types, which has to be the exact value when the key is a text, name, mobile, email, telephone or ID card field, or a text, link or sequence column of a table. It masks nothing; masked_display_field_api_codes masks the values of display fields"
    },
    "scope_conditions": {
     "type": "array",
@@ -81782,7 +81834,7 @@
      "properties": {
       "trigger": {
        "type": "string",
-       "description": "A field of the associated form, as `GET /forms/{associated_form_token}/condition_triggerable_fields` lists it"
+       "description": "A field of the associated form, as `GET /forms/{associated_form_token}/condition_triggerable_fields?fields_context=form_association` lists it"
       },
       "operator": {
        "type": "string",
@@ -82793,7 +82845,7 @@
      "repeatable_by_day",
      "custom_repeatable"
     ],
-    "description": "Limit type; custom_repeatable is a paid feature"
+    "description": "Limit type; a new or changed custom_repeatable limit needs a plan that includes it, or 402"
    },
    "condition": {
     "type": "string",
@@ -82803,7 +82855,7 @@
      "by_device",
      "by_fields"
     ],
-    "description": "What identifies the same submitter; by_fields is a paid feature. Cleared when fill_type is unlimited. With by_weixin the form is filled in only inside WeChat (weixin_limited turns on, and passing weixin_limited false is refused), and a form that collects no WeChat info starts collecting the submitter's openid through Jinshuju's official account unless weixin_collect_way is passed too; changing condition later turns neither off"
+    "description": "What identifies the same submitter; a new or changed by_fields limit needs a plan that includes it, or 402. Cleared when fill_type is unlimited. With by_weixin the form is filled in only inside WeChat (weixin_limited turns on, and passing weixin_limited false is refused), and a form that collects no WeChat info starts collecting the submitter's openid through Jinshuju's official account unless weixin_collect_way is passed too; changing condition later turns neither off"
    },
    "cycle_period": {
     "type": "string",
@@ -83121,12 +83173,38 @@
  "FormPublishedArtifactListResponse": {
   "type": "object",
   "required": [
+   "form",
    "total",
    "count",
    "data",
    "next"
   ],
   "properties": {
+   "form": {
+    "type": "object",
+    "required": [
+     "token",
+     "name",
+     "kind"
+    ],
+    "properties": {
+     "token": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "form",
+       "table",
+       "quickpay"
+      ]
+     }
+    },
+    "description": "The form or table the pages use"
+   },
    "total": {
     "type": "integer",
     "description": "How many pages use the form"
@@ -83272,7 +83350,8 @@
               "required": [
                "field_api_code",
                "field_label",
-               "fuzzy"
+               "fuzzy",
+               "sms_verification"
               ],
               "properties": {
                "field_api_code": {
@@ -83285,6 +83364,10 @@
                "fuzzy": {
                 "type": "boolean",
                 "description": "Matches rows whose value contains what the visitor gives, rather than equals it"
+               },
+               "sms_verification": {
+                "type": "boolean",
+                "description": "The visitor confirms this mobile with an SMS code before any row is returned"
                }
               }
              }
@@ -84377,7 +84460,7 @@
     "description": "Taken only while password_required is true (sent or already on), otherwise 400; only ASCII letters, digits and common symbols are allowed"
    },
    "allowed_audience": {
-    "description": "Who can fill in",
+    "description": "Who can fill in; switching to internal or weixin_followers_only needs a plan that includes it, or 402",
     "anyOf": [
      {
       "type": "string",
@@ -84602,7 +84685,7 @@
        "repeatable_by_day",
        "custom_repeatable"
       ],
-      "description": "Limit type; custom_repeatable is a paid feature"
+      "description": "Limit type; a new or changed custom_repeatable limit needs a plan that includes it, or 402"
      },
      "condition": {
       "type": "string",
@@ -84612,7 +84695,7 @@
        "by_device",
        "by_fields"
       ],
-      "description": "What identifies the same submitter; by_fields is a paid feature. Cleared when fill_type is unlimited. With by_weixin the form is filled in only inside WeChat (weixin_limited turns on, and passing weixin_limited false is refused), and a form that collects no WeChat info starts collecting the submitter's openid through Jinshuju's official account unless weixin_collect_way is passed too; changing condition later turns neither off"
+      "description": "What identifies the same submitter; a new or changed by_fields limit needs a plan that includes it, or 402. Cleared when fill_type is unlimited. With by_weixin the form is filled in only inside WeChat (weixin_limited turns on, and passing weixin_limited false is refused), and a form that collects no WeChat info starts collecting the submitter's openid through Jinshuju's official account unless weixin_collect_way is passed too; changing condition later turns neither off"
      },
      "cycle_period": {
       "type": "string",
@@ -84816,7 +84899,7 @@
  },
  "FormSettingWriteInput": {
   "type": "object",
-  "description": "The `setting` used when creating / editing a form. Only the keys below are accepted. A write describes the resulting state: omitted keys keep their current values.\n- Passing only `success_message` automatically sets `success_message_style` to `text`; passing only `success_message_rich_text` sets it to `rich_text`.\n- Changing `success_message_rich_text` requires a plan that includes \"Success page rich text\". Switching `success_message_style` to `rich_text` also needs \"Distribution poster\" and \"Certificate\". If the current style is already `rich_text`, a plan with \"Success page rich text\" can change its content. An unsupported change returns 402.\n- Switching `entry_submit_mode` to `redirect`, or changing the saved `success_redirect_url` / `success_redirect_fields`, requires a plan that includes \"Success redirect\", or the request is refused with 402; writing back the values read is accepted. Any other `entry_submit_mode` clears the redirect URL and fields.\n- `submission_region_limited=true` requires a plan that includes \"Submission region limit\" and at least one item in `submission_regions`.\n- `merchant_account_id` (小金商户) cannot be bound together with `wxpay_account_id` / `alipay_account_id`; a newly passed payment account must belong to the current account. The request that binds a new one sets `payment_way` to `third_party` and turns `payment_expirable` on unless passed or already `false`; on an existing form, a request that binds no new account does not change them on its own. A form created with a non-empty `setting` starts with `payment_expirable` on unless it is passed.\n- `payment_way` `display_only`, `mock` or `none` unbinds the payment accounts and takes no account in the same request; `third_party` needs one. Unbinding every account turns `third_party` into `none`. `mock` is refused while the account has a payment account.\n- Only `display_only` takes a `currency` other than `CNY`; switching away from it sets `CNY`, and a form with entries refuses any currency change. Non-empty `payment_skip_rules` need `payment_way` `mock` or `third_party`. A quickpay form takes payment accounts only: no `display_only`, `mock`, other currency or `payment_skip_rules`.\n- Notification rules are set through `/forms/{form_token}/notification_rules`.\n- `single_entry_share` is set only while editing a form; creating one refuses it with 400.\n- A `weixin_collect_way` change the settings page does not offer is refused with 400 and the reason, e.g. turning collecting off while WeChat red envelopes are on.\n- A setting the form's scene locks takes only the scene's default or, on an existing form, its saved value; any other value is refused with 400: `enable_captcha` on a `vote` form (default true), `show_close_count_down` on an `exam` or `evaluation` form (default false).\n",
+  "description": "The `setting` used when creating / editing a form. Only the keys below are accepted. A write describes the resulting state: omitted keys keep their current values.\n- Passing only `success_message` automatically sets `success_message_style` to `text`; passing only `success_message_rich_text` sets it to `rich_text`.\n- Changing `success_message_rich_text` requires a plan that includes \"Success page rich text\". Switching `success_message_style` to `rich_text` also needs \"Distribution poster\" and \"Certificate\". If the current style is already `rich_text`, a plan with \"Success page rich text\" can change its content. An unsupported change returns 402.\n- Switching `entry_submit_mode` to `redirect`, or changing the saved `success_redirect_url` / `success_redirect_fields`, requires a plan that includes \"Success redirect\", or the request is refused with 402; writing back the values read is accepted. Any other `entry_submit_mode` clears the redirect URL and fields.\n- Switching `allowed_audience` to `internal` or `weixin_followers_only`, a new or changed `fill_frequency` that is `custom_repeatable` or limits `by_fields`, switching `open_entry_action` to `edit` and turning `open_entry_cancel_reservation` on each require a plan that includes that feature (editing entries of a form with a reservation field needs the reservation one), or the request is refused with 402; a value the form already holds is accepted.\n- `submission_region_limited=true` requires a plan that includes \"Submission region limit\" and at least one item in `submission_regions`.\n- `merchant_account_id` (小金商户) cannot be bound together with `wxpay_account_id` / `alipay_account_id`; a newly passed payment account must belong to the current account. The request that binds a new one sets `payment_way` to `third_party` and turns `payment_expirable` on unless passed or already `false`; on an existing form, a request that binds no new account does not change them on its own. A form created with a non-empty `setting` starts with `payment_expirable` on unless it is passed.\n- `payment_way` `display_only`, `mock` or `none` unbinds the payment accounts and takes no account in the same request; `third_party` needs one. Unbinding every account turns `third_party` into `none`. `mock` is refused while the account has a payment account.\n- Only `display_only` takes a `currency` other than `CNY`; switching away from it sets `CNY`, and a form with entries refuses any currency change. Non-empty `payment_skip_rules` need `payment_way` `mock` or `third_party`. A quickpay form takes payment accounts only: no `display_only`, `mock`, other currency or `payment_skip_rules`.\n- Notification rules are set through `/forms/{form_token}/notification_rules`.\n- `single_entry_share` is set only while editing a form; creating one refuses it with 400.\n- A `weixin_collect_way` change the settings page does not offer is refused with 400 and the reason, e.g. turning collecting off while WeChat red envelopes are on.\n- A setting the form's scene locks takes only the scene's default or, on an existing form, its saved value; any other value is refused with 400: `enable_captcha` on a `vote` form (default true), `show_close_count_down` on an `exam` or `evaluation` form (default false).\n",
   "properties": {
    "success_message": {
     "type": "string",
@@ -86200,7 +86283,7 @@
                  "string",
                  "null"
                 ],
-                "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+                "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
                },
                "description_url": {
                 "type": [
@@ -86208,11 +86291,11 @@
                  "null"
                 ],
                 "format": "uri",
-                "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+                "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
                },
                "is_other": {
                 "type": "boolean",
-                "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+                "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
                },
                "allow_extended_text": {
                 "type": "boolean",
@@ -86431,7 +86514,7 @@
                  "string",
                  "null"
                 ],
-                "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+                "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
                },
                "description_url": {
                 "type": [
@@ -86439,11 +86522,11 @@
                  "null"
                 ],
                 "format": "uri",
-                "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+                "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
                },
                "is_other": {
                 "type": "boolean",
-                "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+                "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
                },
                "allow_extended_text": {
                 "type": "boolean",
@@ -87902,7 +87985,7 @@
               "string",
               "null"
              ],
-             "description": "api_code, in the related table, of the column whose values are shown or computed"
+             "description": "api_code, in the related table, of the column whose values are shown or computed. Of a form read through a column listing its entries, a field keeping part of its value apart (a mobile taking international numbers, a choice with other or fill-in text) is refused, and a LookupField reads only fields of a table column type, TextField, NameField or DropDown"
             },
             "scope_conditions": {
              "type": "array",
@@ -88011,7 +88094,7 @@
               "string",
               "null"
              ],
-             "description": "api_code, in the related table, of the column whose values are shown or computed"
+             "description": "api_code, in the related table, of the column whose values are shown or computed. Of a form read through a column listing its entries, a field keeping part of its value apart (a mobile taking international numbers, a choice with other or fill-in text) is refused, and a LookupField reads only fields of a table column type, TextField, NameField or DropDown"
             },
             "aggregation": {
              "type": [
@@ -88145,7 +88228,7 @@
      },
      "remove": {
       "type": "array",
-      "description": "api_codes of the fields to remove; returns 400 when one does not exist",
+      "description": "api_codes of the fields to remove; removing the trigger field of a data enhancement removes its output fields too; returns 400 when one does not exist",
       "items": {
        "type": "string"
       }
@@ -88226,7 +88309,7 @@
                "string",
                "null"
               ],
-              "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+              "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
              },
              "description_url": {
               "type": [
@@ -88234,11 +88317,11 @@
                "null"
               ],
               "format": "uri",
-              "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+              "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
              },
              "is_other": {
               "type": "boolean",
-              "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+              "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
              },
              "allow_extended_text": {
               "type": "boolean",
@@ -88403,7 +88486,7 @@
                "string",
                "null"
               ],
-              "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+              "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
              },
              "description_url": {
               "type": [
@@ -88411,7 +88494,7 @@
                "null"
               ],
               "format": "uri",
-              "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+              "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
              },
              "image_url": {
               "type": "string",
@@ -89467,7 +89550,7 @@
    },
    "filter": {
     "type": "array",
-    "description": "Array of filters, replaced as a whole; an empty array clears the filters; returns 422 when it is not an array or has a serial_number or creator_id condition, which a view cannot keep",
+    "description": "Array of filters, replaced as a whole; an empty array clears the filters; returns 422 when it is not an array or has a serial_number or creator_id condition, which a view cannot keep; two or more conditions take a plan with `multi_data_filter` (402 otherwise), unless the view already holds at least as many",
     "items": {
      "type": "object",
      "required": [
@@ -92169,6 +92252,13 @@
      "null"
     ]
    },
+   "image_urls": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    },
+    "description": "URLs of the item's images, as its fill page shows them"
+   },
    "inventory": {
     "type": [
      "integer",
@@ -92294,7 +92384,7 @@
      "string",
      "null"
     ],
-    "description": "Keeps the identity of the item on edit; when left out, an existing item is matched by name"
+    "description": "Keeps the identity of the item on edit; when left out, an existing item is matched by name. Cannot contain `.` or start with `$`"
    },
    "description": {
     "type": [
@@ -92384,7 +92474,7 @@
         "string",
         "null"
        ],
-       "description": "Keeps the identity on edit"
+       "description": "Keeps the identity on edit; cannot contain `.` or start with `$`"
       },
       "label": {
        "type": "string",
@@ -92408,7 +92498,7 @@
            "string",
            "null"
           ],
-          "description": "Generated when left out; customized marks a custom amount option"
+          "description": "A code without `.`, not the text buyers see; generated for a new option when left out. customized marks a custom amount option"
          }
         }
        }
@@ -92607,7 +92697,7 @@
      "string",
      "null"
     ],
-    "description": "Keeps the identity of the item on edit; when left out, an existing item is matched by name"
+    "description": "Keeps the identity of the item on edit; when left out, an existing item is matched by name. Cannot contain `.` or start with `$`"
    },
    "description": {
     "type": [
@@ -92697,7 +92787,7 @@
         "string",
         "null"
        ],
-       "description": "Keeps the identity on edit"
+       "description": "Keeps the identity on edit; cannot contain `.` or start with `$`"
       },
       "label": {
        "type": "string",
@@ -92721,7 +92811,7 @@
            "string",
            "null"
           ],
-          "description": "Generated when left out; customized marks a custom amount option"
+          "description": "A code without `.`, not the text buyers see; generated for a new option when left out. customized marks a custom amount option"
          }
         }
        }
@@ -93363,7 +93453,7 @@
         "string",
         "null"
        ],
-       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "description_url": {
        "type": [
@@ -93371,11 +93461,11 @@
         "null"
        ],
        "format": "uri",
-       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "is_other": {
        "type": "boolean",
-       "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+       "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
       },
       "allow_extended_text": {
        "type": "boolean",
@@ -94384,7 +94474,7 @@
         "string",
         "null"
        ],
-       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "description_url": {
        "type": [
@@ -94392,7 +94482,7 @@
         "null"
        ],
        "format": "uri",
-       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "image_url": {
        "type": "string",
@@ -94621,7 +94711,7 @@
      "string",
      "null"
     ],
-    "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+    "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
    },
    "description_url": {
     "type": [
@@ -94629,7 +94719,7 @@
      "null"
     ],
     "format": "uri",
-    "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+    "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
    },
    "image_url": {
     "type": "string",
@@ -95256,7 +95346,7 @@
         "string",
         "null"
        ],
-       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "description_url": {
        "type": [
@@ -95264,7 +95354,7 @@
         "null"
        ],
        "format": "uri",
-       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "image_url": {
        "type": "string",
@@ -95930,7 +96020,7 @@
         "string",
         "null"
        ],
-       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "description_url": {
        "type": [
@@ -95938,7 +96028,7 @@
         "null"
        ],
        "format": "uri",
-       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "image_url": {
        "type": "string",
@@ -96522,7 +96612,7 @@
         "string",
         "null"
        ],
-       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "description_url": {
        "type": [
@@ -96530,7 +96620,7 @@
         "null"
        ],
        "format": "uri",
-       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "image_url": {
        "type": "string",
@@ -98293,7 +98383,7 @@
      "string",
      "null"
     ],
-    "description": "api_code, in the related table, of the column whose values are shown or computed"
+    "description": "api_code, in the related table, of the column whose values are shown or computed. Of a form read through a column listing its entries, a field keeping part of its value apart (a mobile taking international numbers, a choice with other or fill-in text) is refused, and a LookupField reads only fields of a table column type, TextField, NameField or DropDown"
    },
    "scope_conditions": {
     "type": "array",
@@ -99786,7 +99876,7 @@
              "string",
              "null"
             ],
-            "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+            "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
            },
            "description_url": {
             "type": [
@@ -99794,11 +99884,11 @@
              "null"
             ],
             "format": "uri",
-            "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+            "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
            },
            "is_other": {
             "type": "boolean",
-            "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+            "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
            },
            "allow_extended_text": {
             "type": "boolean",
@@ -100550,7 +100640,7 @@
               "string",
               "null"
              ],
-             "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+             "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
             },
             "description_url": {
              "type": [
@@ -100558,11 +100648,11 @@
               "null"
              ],
              "format": "uri",
-             "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+             "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
             },
             "is_other": {
              "type": "boolean",
-             "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+             "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
             },
             "allow_extended_text": {
              "type": "boolean",
@@ -103949,7 +104039,7 @@
         "string",
         "null"
        ],
-       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "description_url": {
        "type": [
@@ -103957,11 +104047,11 @@
         "null"
        ],
        "format": "uri",
-       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "is_other": {
        "type": "boolean",
-       "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+       "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
       },
       "allow_extended_text": {
        "type": "boolean",
@@ -108641,7 +108731,7 @@
    "editable": {
     "type": "boolean",
     "default": false,
-    "description": "Whether the searcher can edit this field on the results page; read back as false for a field whose display suggestion is not editable"
+    "description": "Whether the searcher can edit this field on the results page; read back as false for a field whose display suggestion is not editable. Kept when the query's account loses `修改查询数据`, but visitors cannot edit until its plan includes it again"
    },
    "protected": {
     "type": "boolean",
@@ -108909,7 +108999,7 @@
           "editable": {
            "type": "boolean",
            "default": false,
-           "description": "Whether the searcher can edit this field on the results page; read back as false for a field whose display suggestion is not editable"
+           "description": "Whether the searcher can edit this field on the results page; read back as false for a field whose display suggestion is not editable. Kept when the query's account loses `修改查询数据`, but visitors cannot edit until its plan includes it again"
           },
           "protected": {
            "type": "boolean",
@@ -109162,7 +109252,7 @@
       "editable": {
        "type": "boolean",
        "default": false,
-       "description": "Whether the searcher can edit this field on the results page; read back as false for a field whose display suggestion is not editable"
+       "description": "Whether the searcher can edit this field on the results page; read back as false for a field whose display suggestion is not editable. Kept when the query's account loses `修改查询数据`, but visitors cannot edit until its plan includes it again"
       },
       "protected": {
        "type": "boolean",
@@ -111305,7 +111395,7 @@
         "string",
         "null"
        ],
-       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "description_url": {
        "type": [
@@ -111313,11 +111403,11 @@
         "null"
        ],
        "format": "uri",
-       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "is_other": {
        "type": "boolean",
-       "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+       "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
       },
       "allow_extended_text": {
        "type": "boolean",
@@ -111552,7 +111642,7 @@
         "string",
         "null"
        ],
-       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "description_url": {
        "type": [
@@ -111560,11 +111650,11 @@
         "null"
        ],
        "format": "uri",
-       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "is_other": {
        "type": "boolean",
-       "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+       "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
       },
       "allow_extended_text": {
        "type": "boolean",
@@ -116991,7 +117081,7 @@
      "string",
      "null"
     ],
-    "description": "api_code, in the related table, of the column whose values are shown or computed"
+    "description": "api_code, in the related table, of the column whose values are shown or computed. Of a form read through a column listing its entries, a field keeping part of its value apart (a mobile taking international numbers, a choice with other or fill-in text) is refused, and a LookupField reads only fields of a table column type, TextField, NameField or DropDown"
    },
    "aggregation": {
     "type": [
@@ -126418,7 +126508,7 @@
         "string",
         "null"
        ],
-       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "description_url": {
        "type": [
@@ -126426,11 +126516,11 @@
         "null"
        ],
        "format": "uri",
-       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "is_other": {
        "type": "boolean",
-       "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+       "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
       },
       "allow_extended_text": {
        "type": "boolean",
@@ -130263,7 +130353,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -130271,11 +130361,11 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "is_other": {
          "type": "boolean",
-         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
         },
         "allow_extended_text": {
          "type": "boolean",
@@ -130494,7 +130584,7 @@
           "string",
           "null"
          ],
-         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "description_url": {
          "type": [
@@ -130502,11 +130592,11 @@
           "null"
          ],
          "format": "uri",
-         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+         "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
         },
         "is_other": {
          "type": "boolean",
-         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+         "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
         },
         "allow_extended_text": {
          "type": "boolean",
@@ -131965,7 +132055,7 @@
        "string",
        "null"
       ],
-      "description": "api_code, in the related table, of the column whose values are shown or computed"
+      "description": "api_code, in the related table, of the column whose values are shown or computed. Of a form read through a column listing its entries, a field keeping part of its value apart (a mobile taking international numbers, a choice with other or fill-in text) is refused, and a LookupField reads only fields of a table column type, TextField, NameField or DropDown"
      },
      "scope_conditions": {
       "type": "array",
@@ -132074,7 +132164,7 @@
        "string",
        "null"
       ],
-      "description": "api_code, in the related table, of the column whose values are shown or computed"
+      "description": "api_code, in the related table, of the column whose values are shown or computed. Of a form read through a column listing its entries, a field keeping part of its value apart (a mobile taking international numbers, a choice with other or fill-in text) is refused, and a LookupField reads only fields of a table column type, TextField, NameField or DropDown"
      },
      "aggregation": {
       "type": [
@@ -132452,7 +132542,7 @@
              "string",
              "null"
             ],
-            "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+            "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
            },
            "description_url": {
             "type": [
@@ -132460,11 +132550,11 @@
              "null"
             ],
             "format": "uri",
-            "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+            "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
            },
            "is_other": {
             "type": "boolean",
-            "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+            "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
            },
            "allow_extended_text": {
             "type": "boolean",
@@ -132683,7 +132773,7 @@
              "string",
              "null"
             ],
-            "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+            "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
            },
            "description_url": {
             "type": [
@@ -132691,11 +132781,11 @@
              "null"
             ],
             "format": "uri",
-            "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+            "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
            },
            "is_other": {
             "type": "boolean",
-            "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+            "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
            },
            "allow_extended_text": {
             "type": "boolean",
@@ -134154,7 +134244,7 @@
           "string",
           "null"
          ],
-         "description": "api_code, in the related table, of the column whose values are shown or computed"
+         "description": "api_code, in the related table, of the column whose values are shown or computed. Of a form read through a column listing its entries, a field keeping part of its value apart (a mobile taking international numbers, a choice with other or fill-in text) is refused, and a LookupField reads only fields of a table column type, TextField, NameField or DropDown"
         },
         "scope_conditions": {
          "type": "array",
@@ -134263,7 +134353,7 @@
           "string",
           "null"
          ],
-         "description": "api_code, in the related table, of the column whose values are shown or computed"
+         "description": "api_code, in the related table, of the column whose values are shown or computed. Of a form read through a column listing its entries, a field keeping part of its value apart (a mobile taking international numbers, a choice with other or fill-in text) is refused, and a LookupField reads only fields of a table column type, TextField, NameField or DropDown"
         },
         "aggregation": {
          "type": [
@@ -135846,7 +135936,7 @@
              "string",
              "null"
             ],
-            "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+            "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
            },
            "description_url": {
             "type": [
@@ -135854,11 +135944,11 @@
              "null"
             ],
             "format": "uri",
-            "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+            "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
            },
            "is_other": {
             "type": "boolean",
-            "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+            "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
            },
            "allow_extended_text": {
             "type": "boolean",
@@ -136610,7 +136700,7 @@
               "string",
               "null"
              ],
-             "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+             "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
             },
             "description_url": {
              "type": [
@@ -136618,11 +136708,11 @@
               "null"
              ],
              "format": "uri",
-             "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+             "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
             },
             "is_other": {
              "type": "boolean",
-             "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+             "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
             },
             "allow_extended_text": {
              "type": "boolean",
@@ -142367,7 +142457,7 @@
         "string",
         "null"
        ],
-       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "Text shown under the choice (its description); give this or description_url, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "description_url": {
        "type": [
@@ -142375,11 +142465,11 @@
         "null"
        ],
        "format": "uri",
-       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton and ImageCheckBox take it; table and matrix columns do not"
+       "description": "An http or https link the choice description opens instead of a text; give this or description_text, not both. Only RadioButton, CheckBox, ImageRadioButton, ImageCheckBox and the question types built on them take it; table and matrix columns do not"
       },
       "is_other": {
        "type": "boolean",
-       "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown"
+       "description": "Make this the \"Other\" choice (choosing it shows a text box); its text is kept as written. A choice whose text is exactly `其他` or `其它` needs no flag, and stays an ordinary choice with is_other: false. Only for RadioButton / CheckBox / DropDown and the question types built on them"
       },
       "allow_extended_text": {
        "type": "boolean",
