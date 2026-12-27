@@ -479,6 +479,7 @@
   "required": [
    "id",
    "title",
+   "git",
    "role",
    "creator",
    "versions_count",
@@ -493,7 +494,11 @@
    },
    "title": {
     "type": "string",
-    "description": "The latest version's file name, under the user's own name for the artifact once they renamed it"
+    "description": "The latest version's file name, under the user's own name for the artifact once they renamed it; a project's is its name"
+   },
+   "git": {
+    "type": "boolean",
+    "description": "Whether it is a project of several files kept in git"
    },
    "role": {
     "type": "string",
@@ -527,10 +532,14 @@
    },
    "versions_count": {
     "type": "integer",
-    "description": "How many versions it has"
+    "description": "How many versions it has; a project's are its releases"
    },
    "latest_version": {
-    "type": "object",
+    "type": [
+     "object",
+     "null"
+    ],
+    "description": "Null for a project not released yet",
     "required": [
      "id",
      "version",
@@ -565,7 +574,7 @@
      "created_at": {
       "type": "string",
       "format": "date-time",
-      "description": "When this version was delivered; the list is sorted by it"
+      "description": "When this version was delivered; the list is sorted by it, a project by when its draft was last pushed"
      },
      "delivered_by": {
       "type": [
@@ -1045,6 +1054,7 @@
      "required": [
       "id",
       "title",
+      "git",
       "role",
       "creator",
       "versions_count",
@@ -1059,7 +1069,11 @@
       },
       "title": {
        "type": "string",
-       "description": "The latest version's file name, under the user's own name for the artifact once they renamed it"
+       "description": "The latest version's file name, under the user's own name for the artifact once they renamed it; a project's is its name"
+      },
+      "git": {
+       "type": "boolean",
+       "description": "Whether it is a project of several files kept in git"
       },
       "role": {
        "type": "string",
@@ -1093,10 +1107,14 @@
       },
       "versions_count": {
        "type": "integer",
-       "description": "How many versions it has"
+       "description": "How many versions it has; a project's are its releases"
       },
       "latest_version": {
-       "type": "object",
+       "type": [
+        "object",
+        "null"
+       ],
+       "description": "Null for a project not released yet",
        "required": [
         "id",
         "version",
@@ -1131,7 +1149,7 @@
         "created_at": {
          "type": "string",
          "format": "date-time",
-         "description": "When this version was delivered; the list is sorted by it"
+         "description": "When this version was delivered; the list is sorted by it, a project by when its draft was last pushed"
         },
         "delivered_by": {
          "type": [
@@ -110422,7 +110440,8 @@
      "paid_plan_required",
      "internal_unavailable",
      "version_banned",
-     "version_required"
+     "version_required",
+     "project_share_page_only"
     ],
     "description": "Why the share was refused; absent when an account access token is refused"
    },

@@ -6348,7 +6348,7 @@
  "updatePublishedArtifact": {
   "operationId": "updatePublishedArtifact",
   "summary": "Change who can open an artifact's share link",
-  "description": "Sets who can open the share link and which version it shows; only the artifact's creator and managers can.\n- `version_id` is required unless `allowed_audience` is `private`; without it the request is refused (`version_required`) and nothing is published",
+  "description": "Sets who can open the share link and which version it shows; only the artifact's creator and managers can.\n- `version_id` is required unless `allowed_audience` is `private`; without it the request is refused (`version_required`) and nothing is published\n- A website kept as a multi-file project is shared by its members on its own page; here it can only be set to `private`",
   "tag": "Artifacts",
   "method": "patch",
   "path": "/artifacts/{artifact_id}/published_artifact",

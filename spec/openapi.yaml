@@ -7916,7 +7916,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
-          description: The artifact does not exist or the current user is not one of its members, or it has no share yet and the current user only views it (`not_shared`)
+          description: The artifact does not exist or the current user is not one of its members, or it has no share yet and the current user only views it or it is a multi-file project never published (`not_shared`)
           content:
             application/json:
               schema:
@@ -7938,6 +7938,7 @@ paths:
         Sets who can open the share link and which version it shows; only the artifact's creator and managers can.
         OAuth scope: artifacts
         - `version_id` is required unless `allowed_audience` is `private`; without it the request is refused (`version_required`) and nothing is published
+        - A website kept as a multi-file project is shared by its members on its own page; here it can only be set to `private`
       requestBody:
         required: true
         content:
@@ -7972,7 +7973,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/PublishedArtifactError'
         '404':
-          description: The artifact or `version_id` does not exist, or the current user is not one of the artifact's members
+          description: The artifact or `version_id` does not exist, the current user is not one of the artifact's members, or the artifact is a multi-file project never published (`not_shared`)
           content:
             application/json:
               schema:
@@ -7984,7 +7985,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/PublishedArtifactError'
         '422':
-          description: The version is not HTML (`not_html`), its file is gone, or it is banned (`version_banned`)
+          description: The version is not HTML (`not_html`), its file is gone, or it is banned (`version_banned`); or the artifact is a multi-file project and `allowed_audience` is not `private` (`project_share_page_only`)
           content:
             application/json:
               schema:
@@ -19966,6 +19967,7 @@ components:
       required:
       - id
       - title
+      - git
       - role
       - creator
       - versions_count
@@ -19978,7 +19980,10 @@ components:
           description: The artifact's id; the share endpoints' path takes it to mean its latest version, `version_id` does not
         title:
           type: string
-          description: The latest version's file name, under the user's own name for the artifact once they renamed it
+          description: The latest version's file name, under the user's own name for the artifact once they renamed it; a project's is its name
+        git:
+          type: boolean
+          description: Whether it is a project of several files kept in git
         role:
           type: string
           enum:
@@ -20003,9 +20008,12 @@ components:
               description: Display name; one that is an email or mobile number is masked when the user is of another account
         versions_count:
           type: integer
-          description: How many versions it has
+          description: How many versions it has; a project's are its releases
         latest_version:
-          type: object
+          type:
+          - object
+          - 'null'
+          description: Null for a project not released yet
           required:
           - id
           - version
@@ -20034,7 +20042,7 @@ components:
             created_at:
               type: string
               format: date-time
-              description: When this version was delivered; the list is sorted by it
+              description: When this version was delivered; the list is sorted by it, a project by when its draft was last pushed
             delivered_by:
               type:
               - object
@@ -20480,6 +20488,7 @@ components:
           - internal_unavailable
           - version_banned
           - version_required
+          - project_share_page_only
           description: Why the share was refused; absent when an account access token is refused
         error_description:
           type: string
