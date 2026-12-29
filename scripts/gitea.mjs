@@ -19,12 +19,16 @@ export function gitea() {
   const server = required('GITHUB_SERVER_URL').replace(/\/$/, '');
   const repo = required('GITHUB_REPOSITORY');
   const remote = `${server}/${repo}.git`;
-  // The token travels in a header, as builtin:checkout sends it, and stays off the command line.
+  // The token travels in a header, as builtin:checkout sends it, and stays off the command line. builtin:checkout leaves
+  // the job token's header in the git config, scoped to the server, and git prefers that to an unscoped one: hence the
+  // scope of this repository, and the empty value first, which drops the headers collected so far.
   const authEnv = {
     ...process.env,
-    GIT_CONFIG_COUNT: '1',
-    GIT_CONFIG_KEY_0: 'http.extraHeader',
-    GIT_CONFIG_VALUE_0: `Authorization: Basic ${Buffer.from(`token:${token}`).toString('base64')}`
+    GIT_CONFIG_COUNT: '2',
+    GIT_CONFIG_KEY_0: `http.${remote}.extraHeader`,
+    GIT_CONFIG_VALUE_0: '',
+    GIT_CONFIG_KEY_1: `http.${remote}.extraHeader`,
+    GIT_CONFIG_VALUE_1: `Authorization: Basic ${Buffer.from(`token:${token}`).toString('base64')}`
   };
 
   /** Calls the API; a GET that finds nothing resolves to undefined, and so does an answer without a body. */
