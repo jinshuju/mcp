@@ -16645,7 +16645,7 @@
    },
    "succeeded": {
     "type": "integer",
-    "description": "Entries sent successfully so far; returned when listing or reading tasks"
+    "description": "Entries sent successfully so far; returned when listing or reading tasks. In an SMS task, those `WAITING` in its sending results count neither here nor in `failed`, even once the task is `all_sent`"
    },
    "failed": {
     "type": "integer",
@@ -16748,7 +16748,7 @@
       },
       "succeeded": {
        "type": "integer",
-       "description": "Entries sent successfully so far; returned when listing or reading tasks"
+       "description": "Entries sent successfully so far; returned when listing or reading tasks. In an SMS task, those `WAITING` in its sending results count neither here nor in `failed`, even once the task is `all_sent`"
       },
       "failed": {
        "type": "integer",
@@ -84883,11 +84883,11 @@
      },
      "already_closed": {
       "type": "string",
-      "description": "Shown on the respondent's my-entries page after the form stops accepting entries; at most 40 characters"
+      "description": "Shown when a respondent tries to edit or delete an entry on the my-entries page after the form stops; the fill page shows not_open_show_form or not_open_hide_form instead; at most 40 characters"
      },
      "not_open": {
       "type": "string",
-      "description": "Shown on the respondent's my-entries page before the form opens; at most 40 characters"
+      "description": "Shown when a respondent tries to edit or delete an entry on the my-entries page before the form opens; the fill page shows not_open_show_form or not_open_hide_form instead; at most 40 characters"
      },
      "not_open_show_form": {
       "type": "string",
@@ -85474,11 +85474,11 @@
      },
      "already_closed": {
       "type": "string",
-      "description": "Shown on the respondent's my-entries page after the form stops accepting entries; at most 40 characters"
+      "description": "Shown when a respondent tries to edit or delete an entry on the my-entries page after the form stops; the fill page shows not_open_show_form or not_open_hide_form instead; at most 40 characters"
      },
      "not_open": {
       "type": "string",
-      "description": "Shown on the respondent's my-entries page before the form opens; at most 40 characters"
+      "description": "Shown when a respondent tries to edit or delete an entry on the my-entries page before the form opens; the fill page shows not_open_show_form or not_open_hide_form instead; at most 40 characters"
      },
      "not_open_show_form": {
       "type": "string",
@@ -90082,11 +90082,11 @@
    },
    "already_closed": {
     "type": "string",
-    "description": "Shown on the respondent's my-entries page after the form stops accepting entries; at most 40 characters"
+    "description": "Shown when a respondent tries to edit or delete an entry on the my-entries page after the form stops; the fill page shows not_open_show_form or not_open_hide_form instead; at most 40 characters"
    },
    "not_open": {
     "type": "string",
-    "description": "Shown on the respondent's my-entries page before the form opens; at most 40 characters"
+    "description": "Shown when a respondent tries to edit or delete an entry on the my-entries page before the form opens; the fill page shows not_open_show_form or not_open_hide_form instead; at most 40 characters"
    },
    "not_open_show_form": {
     "type": "string",
@@ -106869,7 +106869,7 @@
    },
    "status": {
     "type": "string",
-    "description": "Sending status",
+    "description": "Sending status. An SMS is `WAITING` while queued and, once the provider accepted it, while its delivery receipt may still come, until 5 minutes after sending; then `SUCCESS`. A failure receipt turns it `FAILED` at any time, even after `SUCCESS`",
     "enum": [
      "SUCCESS",
      "FAILED",
@@ -107009,7 +107009,7 @@
       },
       "status": {
        "type": "string",
-       "description": "Sending status",
+       "description": "Sending status. An SMS is `WAITING` while queued and, once the provider accepted it, while its delivery receipt may still come, until 5 minutes after sending; then `SUCCESS`. A failure receipt turns it `FAILED` at any time, even after `SUCCESS`",
        "enum": [
         "SUCCESS",
         "FAILED",
@@ -124046,10 +124046,11 @@
    },
    "status": {
     "type": "string",
-    "description": "Sending result; see `error` when `FAILED`",
+    "description": "Sending result; see `error` when `FAILED`. An SMS the provider accepted is `WAITING` for its delivery receipt until 5 minutes after sending, then `SUCCESS`; a failure receipt turns it `FAILED` at any time, even after `SUCCESS`",
     "enum": [
      "SUCCESS",
-     "FAILED"
+     "FAILED",
+     "WAITING"
     ]
    },
    "error": {
@@ -124057,7 +124058,7 @@
      "string",
      "null"
     ],
-    "description": "Why sending failed, e.g. the quota ran out or the number was rejected by the SMS provider; null when it succeeded"
+    "description": "Why sending failed, e.g. the quota ran out or the number was rejected by the SMS provider; null unless `FAILED`"
    },
    "created_at": {
     "type": "string",
@@ -124114,10 +124115,11 @@
       },
       "status": {
        "type": "string",
-       "description": "Sending result; see `error` when `FAILED`",
+       "description": "Sending result; see `error` when `FAILED`. An SMS the provider accepted is `WAITING` for its delivery receipt until 5 minutes after sending, then `SUCCESS`; a failure receipt turns it `FAILED` at any time, even after `SUCCESS`",
        "enum": [
         "SUCCESS",
-        "FAILED"
+        "FAILED",
+        "WAITING"
        ]
       },
       "error": {
@@ -124125,7 +124127,7 @@
         "string",
         "null"
        ],
-       "description": "Why sending failed, e.g. the quota ran out or the number was rejected by the SMS provider; null when it succeeded"
+       "description": "Why sending failed, e.g. the quota ran out or the number was rejected by the SMS provider; null unless `FAILED`"
       },
       "created_at": {
        "type": "string",

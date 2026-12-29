@@ -2153,7 +2153,7 @@ paths:
       - name: status
         in: query
         required: false
-        description: Return only the notifications in this status
+        description: Return only the notifications in this status. An SMS the provider accepted but still waiting for its delivery receipt is `WAITING` too
         schema:
           type: string
           enum:
@@ -5200,7 +5200,7 @@ paths:
         Lists the sending result of each mobile number an SMS task sent to.
         OAuth scope: read_entries
       parameters:
-      - $ref: '#/components/parameters/EntryTaskActivityStatus'
+      - $ref: '#/components/parameters/SMSTaskActivityStatus'
       - name: mobile
         in: query
         required: false
@@ -5247,6 +5247,7 @@ paths:
         Picks the entries that resending an SMS task would send to and counts the messages it would charge, without sending anything.
         OAuth scope: read_entries
         - The entries are the task's entries with the `status` result in its sending results, narrowed by `filters` / `keyword` / `view_token`; no other entry is ever picked.
+        - `SUCCESS` also picks an SMS its sending results show as `WAITING`.
         - An entry holding several numbers is picked when any of them got that result, and is sent to on all of them.
         - `POST /forms/{form_token}/sms_tasks/{id}/resend` with the same parameters picks the entries again when it runs, so its count changes if they changed in between.
         - A cooperator picks only the entries visible to their role.
@@ -5297,6 +5298,7 @@ paths:
         - Estimate first with `GET /forms/{form_token}/sms_tasks/{id}/resend/estimate` and send with the same parameters; the entries are picked again when this runs.
         - The new task keeps the original's template, `entry_field` and `placeholder_keys` and is sent as by `POST /forms/{form_token}/sms_tasks`; the original task is left unchanged.
         - Sent messages cannot be recalled, and retrying a request that succeeded sends again.
+        - `status` `SUCCESS` also picks an SMS the task's sending results show as `WAITING`.
       requestBody:
         required: true
         content:
@@ -11491,6 +11493,17 @@ components:
         enum:
         - SUCCESS
         - FAILED
+    SMSTaskActivityStatus:
+      name: status
+      in: query
+      required: false
+      description: Return only the records with this result; omitted, all. An SMS the provider accepted but still waiting for its delivery receipt is `WAITING` too
+      schema:
+        type: string
+        enum:
+        - SUCCESS
+        - FAILED
+        - WAITING
     EntryTaskResendStatus:
       name: status
       in: query
@@ -14787,10 +14800,10 @@ components:
           description: Shown to a submitter outside the allowed regions; at most 40 characters
         already_closed:
           type: string
-          description: Shown on the respondent's my-entries page after the form stops accepting entries; at most 40 characters
+          description: Shown when a respondent tries to edit or delete an entry on the my-entries page after the form stops; the fill page shows not_open_show_form or not_open_hide_form instead; at most 40 characters
         not_open:
           type: string
-          description: Shown on the respondent's my-entries page before the form opens; at most 40 characters
+          description: Shown when a respondent tries to edit or delete an entry on the my-entries page before the form opens; the fill page shows not_open_show_form or not_open_hide_form instead; at most 40 characters
         not_open_show_form:
           type: string
           description: Rich text shown while the form cannot be filled in (not open yet or stopped) and `show_form_when_unavailable` is on; at most 40 characters of text, an inserted open / close time counting as 20 and a countdown as 10; embedded iframe domains must be on the allowlist
@@ -30388,7 +30401,7 @@ components:
           description: Number of entries in the task
         succeeded:
           type: integer
-          description: Entries sent successfully so far; returned when listing or reading tasks
+          description: Entries sent successfully so far; returned when listing or reading tasks. In an SMS task, those `WAITING` in its sending results count neither here nor in `failed`, even once the task is `all_sent`
         failed:
           type: integer
           description: Entries that failed so far; returned when listing or reading tasks
@@ -30529,15 +30542,16 @@ components:
           description: Mobile number sent to
         status:
           type: string
-          description: Sending result; see `error` when `FAILED`
+          description: Sending result; see `error` when `FAILED`. An SMS the provider accepted is `WAITING` for its delivery receipt until 5 minutes after sending, then `SUCCESS`; a failure receipt turns it `FAILED` at any time, even after `SUCCESS`
           enum:
           - SUCCESS
           - FAILED
+          - WAITING
         error:
           type:
           - string
           - 'null'
-          description: Why sending failed, e.g. the quota ran out or the number was rejected by the SMS provider; null when it succeeded
+          description: Why sending failed, e.g. the quota ran out or the number was rejected by the SMS provider; null unless `FAILED`
         created_at:
           type: string
           format: date-time
@@ -30646,7 +30660,7 @@ components:
           description: Notification id
         status:
           type: string
-          description: Sending status
+          description: Sending status. An SMS is `WAITING` while queued and, once the provider accepted it, while its delivery receipt may still come, until 5 minutes after sending; then `SUCCESS`. A failure receipt turns it `FAILED` at any time, even after `SUCCESS`
           enum:
           - SUCCESS
           - FAILED
