@@ -4384,7 +4384,7 @@ paths:
       tags:
       - Views
       summary: Update a view of a form
-      description: 'Updates the view''s configuration; PUT is accepted too. Only the keys present in the request are updated: an empty array for filter clears the filters, and leaving filter out keeps them unchanged; when kanban_group_by_api_code changes and kanban_group_order / kanban_hidden_groups are not passed with it, those two lists reset to their defaults. Cooperators can change the configuration of a view visible to cooperators, but only the view''s creator can switch visibility, otherwise returns 403; a view whose view_scope is form cannot switch visibility. Returns 422 when filter is invalid or model validation fails. field_overrides replaces the fill item settings as a whole; form views have the same permission requirements and parameter limits as on create. OAuth scope: forms'
+      description: 'Updates the view''s configuration; PUT is accepted too. Only the keys present in the request are updated: an empty array for filter clears the filters, and leaving filter out keeps them unchanged; when kanban_group_by_api_code changes and kanban_group_order / kanban_hidden_groups are not passed with it, those two lists reset to their defaults. Cooperators can change the configuration of a view visible to cooperators, but only the view''s creator can switch visibility, otherwise returns 403; a view whose view_scope is form cannot switch visibility. Returns 422 when filter is invalid or model validation fails. field_overrides is merged by column: send only what changes; form views have the same permission requirements and parameter limits as on create. OAuth scope: forms'
       operationId: updateFormView
       requestBody:
         required: true
@@ -4924,7 +4924,7 @@ paths:
       operationId: getEntryImport
       description: |
         Returns the progress and result of an entry import job. While `status` is `pending` / `running`, the job is still in progress, and `processed_rows` and `total_rows` can be used to show progress;
-        `success` / `failed` / `cancelled` are final states; `imported_count` / `skip_count` / `invalid_count` are the numbers of rows written, skipped and failing validation, `warnings` holds per-row notices, and `error_message` is why the job failed.
+        `success` / `failed` / `cancelled` are final states; `imported_count` / `skip_count` / `invalid_count` are the numbers of rows written, skipped and failing validation, `warnings` holds notices such as the values left out because they are not among the choices of a field (shown only to the user who started the import), and `error_message` is why the job failed.
         A job can be read only through the form it imports into: when the id does not exist, is not a valid id, or belongs to another form, returns 404 `Import job not found for this form — check the id, and that it belongs to this form.`.
         Returns 404 `Form not found` when the form does not exist or is not accessible to the current caller.
 
@@ -12625,6 +12625,30 @@ components:
           description: Present only when the form uses paid features its account's plan lacks; an unavailable paid field can prevent submissions and an unavailable setting may take no effect
           allOf:
           - $ref: '#/components/schemas/PaidFeatureRequirement'
+        visitor_blockers:
+          description: Present only when the form's own state keeps everyone who opens `url` from submitting; some may still view the form. Its absence does not promise a visitor can submit; the form's settings and `unusable_features` may still prevent it
+          allOf:
+          - $ref: '#/components/schemas/VisitorBlockers'
+    VisitorBlockers:
+      type: array
+      minItems: 1
+      items:
+        type: object
+        required:
+        - key
+        - message
+        properties:
+          key:
+            type: string
+            enum:
+            - disabled
+            - closed
+            - not_opened
+            - creator_mobile_unbound
+            description: "`disabled`: the form or its creator was banned; `closed`: it stopped collecting, or the form view is not published; `not_opened`: outside its opening times (forms only); `creator_mobile_unbound`: the creator of the form, or of the table the form view belongs to, has no mobile number bound"
+          message:
+            type: string
+            description: Reason to show the form's manager
     FieldMap:
       type: object
       description: 'Single-key object: the key is the field''s api_code, the value is the field definition'
@@ -15567,7 +15591,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages; WidgetButton / WidgetContact / WidgetMap / WidgetMarquee / FormulaField / ReversedAssociation / PageBreak / SectionBreak / Divider / StyledText / ImageText / Carousel / Timer / ImageGroup / WidgetVideo take none, and neither does a table column
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it; WidgetButton / WidgetContact / WidgetMap / WidgetMarquee take none'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in; WidgetButton / WidgetContact / WidgetMap / WidgetMarquee take none'
         required:
           type: boolean
           description: Required; WidgetButton / WidgetContact / WidgetMap / WidgetMarquee take none
@@ -21170,6 +21194,15 @@ components:
           description: Fill items checked on the fill page, in fill page order, with their effective values (returned for form views only)
           items:
             $ref: '#/components/schemas/FormViewFillItem'
+        visitor_blockers:
+          description: Present only when the state of the form view or its table keeps everyone who opens `fill_url` from submitting. Returned for a form view read, created or updated by itself, never in a list of views or in a table's `views`. Its absence does not promise a visitor can submit
+          allOf:
+          - $ref: '#/components/schemas/VisitorBlockers'
+        field_overrides:
+          type: array
+          description: Settings of every column that can be on the fill page, hidden columns included, in fill page order; can be sent back as it is. A column without settings of its own is listed with null settings, also after an empty field_overrides cleared them all (returned for form views only, to callers who can change the fill page)
+          items:
+            $ref: '#/components/schemas/FormViewFieldOverride'
     FormViewInput:
       type: object
       description: Request body to create / update a view; only the keys present are updated
@@ -21278,7 +21311,7 @@ components:
           description: Whether the fill page is published, defaults to false on create. Form views (view_type=form) only; on other view types it returns 422.
         field_overrides:
           type: array
-          description: Fill item settings, replaced as a whole; when omitted on create, every fillable column is checked in the current column order. Form views (view_type=form) only; on other view types it returns 422.
+          description: 'Settings of the columns on the fill page. On update they are merged by column: a column left out keeps its settings, and so does a key left out of a column; null clears `label`, `notes`, `private` or `privacy_safe`, `[]` clears `validations`, and an empty field_overrides clears every column, showing the hidden ones again. The first update that sends columns fixes the order of the fill page: reordering the table no longer changes it, and columns added to the table later come last. On create, a column left out is still shown, after those given; when omitted, every fillable column is checked in the current column order. Form views (view_type=form) only; on other view types it returns 422.'
           items:
             $ref: '#/components/schemas/FormViewFieldOverrideInput'
         cid:
@@ -22187,7 +22220,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -22321,7 +22354,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -22415,7 +22448,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -22541,7 +22574,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -22610,7 +22643,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -22708,7 +22741,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -22815,7 +22848,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -22943,7 +22976,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -23066,7 +23099,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -23229,7 +23262,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -23349,7 +23382,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -23445,7 +23478,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -23524,7 +23557,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -23599,7 +23632,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -23674,7 +23707,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -23750,7 +23783,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -23907,7 +23940,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -23961,7 +23994,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -24035,7 +24068,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -24098,7 +24131,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -24174,7 +24207,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -24247,7 +24280,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -24295,7 +24328,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -24350,7 +24383,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -24481,7 +24514,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -24626,7 +24659,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -24689,7 +24722,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -24784,7 +24817,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -24920,7 +24953,7 @@ components:
           description: Text shown under the field label
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -25043,7 +25076,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -25111,7 +25144,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -25261,7 +25294,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -25371,7 +25404,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -25501,7 +25534,7 @@ components:
           description: Text shown under the field label
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -25546,7 +25579,7 @@ components:
           description: Text shown under the field label
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -25806,7 +25839,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -25956,7 +25989,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -26158,7 +26191,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -26295,7 +26328,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -26470,7 +26503,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -26619,7 +26652,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -26768,7 +26801,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -26933,7 +26966,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -27058,7 +27091,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -27212,7 +27245,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -27321,7 +27354,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -27413,7 +27446,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -27533,7 +27566,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required
@@ -28689,13 +28722,23 @@ components:
           description: Whether it takes `choices`
         flags:
           type: array
-          description: Supported validation flags, i.e. the boolean keys usable in `fields[]`
+          description: Boolean keys of `fields[]` that types share and this one takes. Always empty for `kind=table`, whose columns still take `private`
           items:
             type: string
             enum:
             - required
             - unique
             - other_choice_required
+            - private
+        flag_specs:
+          type: object
+          description: What each key of `flags` means, keyed by flag, as in `setting_specs`. Omitted when the type has no flags
+          additionalProperties:
+            type: object
+          examples:
+          - required:
+              type: boolean
+              description: Required
         settings:
           type: array
           description: Setting keys specific to this type (set on `fields[]`)
@@ -29839,6 +29882,49 @@ components:
         privacy_safe:
           type: boolean
           description: Whether privacy protection is on for this relation column
+    FormViewFieldOverride:
+      type: object
+      description: Settings of one column on a form view's fill page, as FormViewFieldOverrideInput takes them; null follows the column
+      required:
+      - field_api_code
+      - label
+      - notes
+      - private
+      - position
+      - validations
+      - privacy_safe
+      properties:
+        field_api_code:
+          type: string
+          description: The column's api_code
+        label:
+          type:
+          - string
+          - 'null'
+          description: Label on the fill page
+        notes:
+          type:
+          - string
+          - 'null'
+          description: Notes on the fill page
+        private:
+          type:
+          - boolean
+          - 'null'
+          description: Whether it is hidden from the fill page; null follows the table, and a lookup or rollup column with null is not shown either while its relation column is hidden
+        position:
+          type: integer
+          description: Place on the fill page, counted from 0 with hidden columns included
+        validations:
+          type: array
+          description: Validations of this fill item; `presence` marks it required
+          items:
+            type: string
+        privacy_safe:
+          type:
+          - boolean
+          - 'null'
+          description: Whether privacy protection is on; takes effect on relation columns only
     FormViewFieldOverrideInput:
       type: object
       description: Configuration of one fill item of a form view
@@ -29847,7 +29933,7 @@ components:
       properties:
         field_api_code:
           type: string
-          description: The column's api_code; the column must exist and be usable as a fill item, and cannot repeat within one request. A lookup or rollup column shown on the fill page needs its relation column not hidden
+          description: The column's api_code; the column must exist and be usable as a fill item, and cannot repeat when a view is created; on update the last one given counts. A lookup or rollup column shown on the fill page needs its relation column not hidden
         label:
           type:
           - string
@@ -29862,12 +29948,12 @@ components:
           type:
           - boolean
           - 'null'
-          description: When true, hidden from the fill page; when not passed, follows the column's own setting
+          description: When true, hidden from the fill page; while a relation column is hidden, an update hides its lookup and rollup columns too, even when it sends them back with null, and they stay hidden when the relation column is shown again, until each is passed with `private` false or null. When null, follows the column's own setting
         position:
           type:
           - integer
           - 'null'
-          description: Position on the fill page; when not passed, the array order
+          description: Place on the fill page after the change, counted from 0 with hidden columns included; the other columns shift. When null or not passed, a column keeps its place on update, and takes the array order on create
         validations:
           type: array
           description: Validations of this fill item; currently `presence` marks it required. Each must be a validation the column type supports (e.g. yes/no and formula columns cannot be made required); otherwise returns 422
@@ -30004,7 +30090,7 @@ components:
           description: Rows that failed field validation
         warnings:
           type: array
-          description: Per-row messages
+          description: Notices about the import, such as the values left out because they are not among the choices of a field (shown only to the user who started the import)
           items:
             type: string
         error_message:
@@ -35292,7 +35378,7 @@ components:
           description: Text shown under the field label
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         position:
           type: integer
           minimum: 0
@@ -35351,7 +35437,7 @@ components:
           description: Text shown under the field label
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         position:
           type: integer
           minimum: 0
@@ -35456,7 +35542,7 @@ components:
           description: Text shown under the field label
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         position:
           type: integer
           minimum: 0
@@ -35561,7 +35647,7 @@ components:
           description: Text shown under the field label
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         position:
           type: integer
           minimum: 0
@@ -35597,7 +35683,7 @@ components:
           description: Text shown under the field label
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         position:
           type: integer
           minimum: 0
@@ -35662,7 +35748,7 @@ components:
           description: Text shown under the field label
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         position:
           type: integer
           minimum: 0
@@ -35777,7 +35863,7 @@ components:
           description: Text shown under the field label
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         position:
           type: integer
           minimum: 0
@@ -35842,7 +35928,7 @@ components:
           description: Text shown under the field label
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         position:
           type: integer
           minimum: 0
@@ -35896,7 +35982,7 @@ components:
           description: Text shown under the field label
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         position:
           type: integer
           minimum: 0
@@ -35955,7 +36041,7 @@ components:
           description: Text shown under the field label
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         position:
           type: integer
           minimum: 0
@@ -36079,7 +36165,7 @@ components:
           description: Text shown under the field label
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         position:
           type: integer
           minimum: 0
@@ -36210,7 +36296,7 @@ components:
           description: Text shown under the field label
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         position:
           type: integer
           minimum: 0
@@ -36262,7 +36348,7 @@ components:
           description: Text shown under the field label
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         position:
           type: integer
           minimum: 0
@@ -44881,7 +44967,7 @@ components:
           description: Text shown under the field label
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         position:
           type: integer
           minimum: 0
@@ -45051,7 +45137,7 @@ components:
           description: Text shown under the field label
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         position:
           type: integer
           minimum: 0
@@ -45320,7 +45406,7 @@ components:
           description: Message a filler sees in place of the default one when an answer fails a check of this field, such as required, unique (a duplicate) or a format; null or an empty string for the default messages
         private:
           type: boolean
-          description: 'Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it'
+          description: 'Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in'
         required:
           type: boolean
           description: Required

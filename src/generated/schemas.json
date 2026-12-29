@@ -268,7 +268,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -1654,7 +1654,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "position": {
     "type": "integer",
@@ -1926,7 +1926,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -2264,7 +2264,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -5261,7 +5261,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "position": {
     "type": "integer",
@@ -6018,7 +6018,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -6860,7 +6860,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "position": {
     "type": "integer",
@@ -7243,7 +7243,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -9808,7 +9808,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "position": {
     "type": "integer",
@@ -9977,7 +9977,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -10556,7 +10556,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -12470,7 +12470,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -13058,7 +13058,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -13501,7 +13501,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -13849,7 +13849,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "position": {
     "type": "integer",
@@ -13965,7 +13965,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -15487,7 +15487,7 @@
    },
    "warnings": {
     "type": "array",
-    "description": "Per-row messages",
+    "description": "Notices about the import, such as the values left out because they are not among the choices of a field (shown only to the user who started the import)",
     "items": {
      "type": "string"
     }
@@ -17025,7 +17025,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -17203,7 +17203,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -17329,7 +17329,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -17502,7 +17502,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -17595,7 +17595,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -17727,7 +17727,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -17870,7 +17870,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -18041,7 +18041,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -18296,7 +18296,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -18605,7 +18605,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -18856,7 +18856,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -18985,7 +18985,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -19090,7 +19090,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -20087,7 +20087,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -20188,7 +20188,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -20291,7 +20291,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -20493,7 +20493,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -20566,7 +20566,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -20666,7 +20666,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -20751,7 +20751,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -20855,7 +20855,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -20986,7 +20986,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -21051,7 +21051,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -21125,7 +21125,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -21353,7 +21353,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -21675,7 +21675,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -22673,7 +22673,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -22816,7 +22816,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -23012,7 +23012,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -23217,7 +23217,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -23552,7 +23552,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -24268,7 +24268,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -24464,7 +24464,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -24721,7 +24721,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -25005,7 +25005,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -25066,7 +25066,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -25639,7 +25639,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -25955,7 +25955,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -26353,7 +26353,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -26671,7 +26671,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -27052,7 +27052,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -27367,7 +27367,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -27538,7 +27538,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -28425,7 +28425,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -28603,7 +28603,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -28729,7 +28729,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -28902,7 +28902,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -28995,7 +28995,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -29127,7 +29127,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -29270,7 +29270,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -29441,7 +29441,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -29696,7 +29696,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -30005,7 +30005,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -30256,7 +30256,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -30385,7 +30385,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -30490,7 +30490,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -31487,7 +31487,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -31588,7 +31588,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -31691,7 +31691,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -31893,7 +31893,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -31966,7 +31966,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -32066,7 +32066,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -32151,7 +32151,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -32255,7 +32255,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -32386,7 +32386,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -32451,7 +32451,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -32525,7 +32525,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -32753,7 +32753,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -33075,7 +33075,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -34073,7 +34073,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -34215,7 +34215,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -34420,7 +34420,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -34755,7 +34755,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -35471,7 +35471,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -35667,7 +35667,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -35924,7 +35924,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -36208,7 +36208,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -36269,7 +36269,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -36842,7 +36842,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -37158,7 +37158,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -37556,7 +37556,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -37874,7 +37874,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -38255,7 +38255,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -38570,7 +38570,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -38885,7 +38885,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -39130,7 +39130,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -39323,7 +39323,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -39558,7 +39558,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -39809,7 +39809,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -62096,7 +62096,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -62274,7 +62274,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -62400,7 +62400,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -62573,7 +62573,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -62666,7 +62666,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -62798,7 +62798,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -62941,7 +62941,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -63112,7 +63112,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -63367,7 +63367,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -63676,7 +63676,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -63927,7 +63927,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -64056,7 +64056,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -64161,7 +64161,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -65158,7 +65158,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -65259,7 +65259,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -65362,7 +65362,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -65564,7 +65564,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -65637,7 +65637,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -65737,7 +65737,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -65822,7 +65822,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -65926,7 +65926,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -66057,7 +66057,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -66122,7 +66122,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -66196,7 +66196,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -66424,7 +66424,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -66746,7 +66746,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -67744,7 +67744,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -67887,7 +67887,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -68083,7 +68083,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -68288,7 +68288,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -68623,7 +68623,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -69339,7 +69339,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -69535,7 +69535,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -69792,7 +69792,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -70076,7 +70076,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -70137,7 +70137,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "required": {
       "type": "boolean",
@@ -74401,15 +74401,31 @@
    },
    "flags": {
     "type": "array",
-    "description": "Supported validation flags, i.e. the boolean keys usable in `fields[]`",
+    "description": "Boolean keys of `fields[]` that types share and this one takes. Always empty for `kind=table`, whose columns still take `private`",
     "items": {
      "type": "string",
      "enum": [
       "required",
       "unique",
-      "other_choice_required"
+      "other_choice_required",
+      "private"
      ]
     }
+   },
+   "flag_specs": {
+    "type": "object",
+    "description": "What each key of `flags` means, keyed by flag, as in `setting_specs`. Omitted when the type has no flags",
+    "additionalProperties": {
+     "type": "object"
+    },
+    "examples": [
+     {
+      "required": {
+       "type": "boolean",
+       "description": "Required"
+      }
+     }
+    ]
    },
    "settings": {
     "type": "array",
@@ -74530,15 +74546,31 @@
       },
       "flags": {
        "type": "array",
-       "description": "Supported validation flags, i.e. the boolean keys usable in `fields[]`",
+       "description": "Boolean keys of `fields[]` that types share and this one takes. Always empty for `kind=table`, whose columns still take `private`",
        "items": {
         "type": "string",
         "enum": [
          "required",
          "unique",
-         "other_choice_required"
+         "other_choice_required",
+         "private"
         ]
        }
+      },
+      "flag_specs": {
+       "type": "object",
+       "description": "What each key of `flags` means, keyed by flag, as in `setting_specs`. Omitted when the type has no flags",
+       "additionalProperties": {
+        "type": "object"
+       },
+       "examples": [
+        {
+         "required": {
+          "type": "boolean",
+          "description": "Required"
+         }
+        }
+       ]
       },
       "settings": {
        "type": "array",
@@ -74733,7 +74765,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it; WidgetButton / WidgetContact / WidgetMap / WidgetMarquee take none"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in; WidgetButton / WidgetContact / WidgetMap / WidgetMarquee take none"
    },
    "required": {
     "type": "boolean",
@@ -79025,7 +79057,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -79525,7 +79557,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -81481,6 +81513,38 @@
       }
      }
     ]
+   },
+   "visitor_blockers": {
+    "description": "Present only when the form's own state keeps everyone who opens `url` from submitting; some may still view the form. Its absence does not promise a visitor can submit; the form's settings and `unusable_features` may still prevent it",
+    "allOf": [
+     {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "required": [
+        "key",
+        "message"
+       ],
+       "properties": {
+        "key": {
+         "type": "string",
+         "enum": [
+          "disabled",
+          "closed",
+          "not_opened",
+          "creator_mobile_unbound"
+         ],
+         "description": "`disabled`: the form or its creator was banned; `closed`: it stopped collecting, or the form view is not published; `not_opened`: outside its opening times (forms only); `creator_mobile_unbound`: the creator of the form, or of the table the form view belongs to, has no mobile number bound"
+        },
+        "message": {
+         "type": "string",
+         "description": "Reason to show the form's manager"
+        }
+       }
+      }
+     }
+    ]
    }
   }
  },
@@ -81788,7 +81852,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -82316,6 +82380,38 @@
          "caller_can_purchase": {
           "type": "boolean",
           "description": "The caller can upgrade the account the request belongs to"
+         }
+        }
+       }
+      ]
+     },
+     "visitor_blockers": {
+      "description": "Present only when the form's own state keeps everyone who opens `url` from submitting; some may still view the form. Its absence does not promise a visitor can submit; the form's settings and `unusable_features` may still prevent it",
+      "allOf": [
+       {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "object",
+         "required": [
+          "key",
+          "message"
+         ],
+         "properties": {
+          "key": {
+           "type": "string",
+           "enum": [
+            "disabled",
+            "closed",
+            "not_opened",
+            "creator_mobile_unbound"
+           ],
+           "description": "`disabled`: the form or its creator was banned; `closed`: it stopped collecting, or the form view is not published; `not_opened`: outside its opening times (forms only); `creator_mobile_unbound`: the creator of the form, or of the table the form view belongs to, has no mobile number bound"
+          },
+          "message": {
+           "type": "string",
+           "description": "Reason to show the form's manager"
+          }
          }
         }
        }
@@ -86166,7 +86262,7 @@
             },
             "private": {
              "type": "boolean",
-             "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+             "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
             },
             "position": {
              "type": "integer",
@@ -86246,7 +86342,7 @@
             },
             "private": {
              "type": "boolean",
-             "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+             "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
             },
             "position": {
              "type": "integer",
@@ -86477,7 +86573,7 @@
             },
             "private": {
              "type": "boolean",
-             "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+             "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
             },
             "position": {
              "type": "integer",
@@ -86708,7 +86804,7 @@
             },
             "private": {
              "type": "boolean",
-             "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+             "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
             },
             "position": {
              "type": "integer",
@@ -86757,7 +86853,7 @@
             },
             "private": {
              "type": "boolean",
-             "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+             "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
             },
             "position": {
              "type": "integer",
@@ -86845,7 +86941,7 @@
             },
             "private": {
              "type": "boolean",
-             "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+             "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
             },
             "position": {
              "type": "integer",
@@ -87003,7 +87099,7 @@
             },
             "private": {
              "type": "boolean",
-             "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+             "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
             },
             "position": {
              "type": "integer",
@@ -87090,7 +87186,7 @@
             },
             "private": {
              "type": "boolean",
-             "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+             "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
             },
             "position": {
              "type": "integer",
@@ -87163,7 +87259,7 @@
             },
             "private": {
              "type": "boolean",
-             "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+             "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
             },
             "position": {
              "type": "integer",
@@ -87243,7 +87339,7 @@
             },
             "private": {
              "type": "boolean",
-             "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+             "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
             },
             "position": {
              "type": "integer",
@@ -87402,7 +87498,7 @@
             },
             "private": {
              "type": "boolean",
-             "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+             "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
             },
             "position": {
              "type": "integer",
@@ -87748,7 +87844,7 @@
             },
             "private": {
              "type": "boolean",
-             "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+             "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
             },
             "position": {
              "type": "integer",
@@ -87819,7 +87915,7 @@
             },
             "private": {
              "type": "boolean",
-             "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+             "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
             },
             "position": {
              "type": "integer",
@@ -87998,7 +88094,7 @@
             },
             "private": {
              "type": "boolean",
-             "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+             "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
             },
             "position": {
              "type": "integer",
@@ -88107,7 +88203,7 @@
             },
             "private": {
              "type": "boolean",
-             "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+             "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
             },
             "position": {
              "type": "integer",
@@ -89312,6 +89408,158 @@
       }
      }
     }
+   },
+   "visitor_blockers": {
+    "description": "Present only when the state of the form view or its table keeps everyone who opens `fill_url` from submitting. Returned for a form view read, created or updated by itself, never in a list of views or in a table's `views`. Its absence does not promise a visitor can submit",
+    "allOf": [
+     {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "required": [
+        "key",
+        "message"
+       ],
+       "properties": {
+        "key": {
+         "type": "string",
+         "enum": [
+          "disabled",
+          "closed",
+          "not_opened",
+          "creator_mobile_unbound"
+         ],
+         "description": "`disabled`: the form or its creator was banned; `closed`: it stopped collecting, or the form view is not published; `not_opened`: outside its opening times (forms only); `creator_mobile_unbound`: the creator of the form, or of the table the form view belongs to, has no mobile number bound"
+        },
+        "message": {
+         "type": "string",
+         "description": "Reason to show the form's manager"
+        }
+       }
+      }
+     }
+    ]
+   },
+   "field_overrides": {
+    "type": "array",
+    "description": "Settings of every column that can be on the fill page, hidden columns included, in fill page order; can be sent back as it is. A column without settings of its own is listed with null settings, also after an empty field_overrides cleared them all (returned for form views only, to callers who can change the fill page)",
+    "items": {
+     "type": "object",
+     "description": "Settings of one column on a form view's fill page, as FormViewFieldOverrideInput takes them; null follows the column",
+     "required": [
+      "field_api_code",
+      "label",
+      "notes",
+      "private",
+      "position",
+      "validations",
+      "privacy_safe"
+     ],
+     "properties": {
+      "field_api_code": {
+       "type": "string",
+       "description": "The column's api_code"
+      },
+      "label": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "Label on the fill page"
+      },
+      "notes": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "Notes on the fill page"
+      },
+      "private": {
+       "type": [
+        "boolean",
+        "null"
+       ],
+       "description": "Whether it is hidden from the fill page; null follows the table, and a lookup or rollup column with null is not shown either while its relation column is hidden"
+      },
+      "position": {
+       "type": "integer",
+       "description": "Place on the fill page, counted from 0 with hidden columns included"
+      },
+      "validations": {
+       "type": "array",
+       "description": "Validations of this fill item; `presence` marks it required",
+       "items": {
+        "type": "string"
+       }
+      },
+      "privacy_safe": {
+       "type": [
+        "boolean",
+        "null"
+       ],
+       "description": "Whether privacy protection is on; takes effect on relation columns only"
+      }
+     }
+    }
+   }
+  }
+ },
+ "FormViewFieldOverride": {
+  "type": "object",
+  "description": "Settings of one column on a form view's fill page, as FormViewFieldOverrideInput takes them; null follows the column",
+  "required": [
+   "field_api_code",
+   "label",
+   "notes",
+   "private",
+   "position",
+   "validations",
+   "privacy_safe"
+  ],
+  "properties": {
+   "field_api_code": {
+    "type": "string",
+    "description": "The column's api_code"
+   },
+   "label": {
+    "type": [
+     "string",
+     "null"
+    ],
+    "description": "Label on the fill page"
+   },
+   "notes": {
+    "type": [
+     "string",
+     "null"
+    ],
+    "description": "Notes on the fill page"
+   },
+   "private": {
+    "type": [
+     "boolean",
+     "null"
+    ],
+    "description": "Whether it is hidden from the fill page; null follows the table, and a lookup or rollup column with null is not shown either while its relation column is hidden"
+   },
+   "position": {
+    "type": "integer",
+    "description": "Place on the fill page, counted from 0 with hidden columns included"
+   },
+   "validations": {
+    "type": "array",
+    "description": "Validations of this fill item; `presence` marks it required",
+    "items": {
+     "type": "string"
+    }
+   },
+   "privacy_safe": {
+    "type": [
+     "boolean",
+     "null"
+    ],
+    "description": "Whether privacy protection is on; takes effect on relation columns only"
    }
   }
  },
@@ -89324,7 +89572,7 @@
   "properties": {
    "field_api_code": {
     "type": "string",
-    "description": "The column's api_code; the column must exist and be usable as a fill item, and cannot repeat within one request. A lookup or rollup column shown on the fill page needs its relation column not hidden"
+    "description": "The column's api_code; the column must exist and be usable as a fill item, and cannot repeat when a view is created; on update the last one given counts. A lookup or rollup column shown on the fill page needs its relation column not hidden"
    },
    "label": {
     "type": [
@@ -89345,14 +89593,14 @@
      "boolean",
      "null"
     ],
-    "description": "When true, hidden from the fill page; when not passed, follows the column's own setting"
+    "description": "When true, hidden from the fill page; while a relation column is hidden, an update hides its lookup and rollup columns too, even when it sends them back with null, and they stay hidden when the relation column is shown again, until each is passed with `private` false or null. When null, follows the column's own setting"
    },
    "position": {
     "type": [
      "integer",
      "null"
     ],
-    "description": "Position on the fill page; when not passed, the array order"
+    "description": "Place on the fill page after the change, counted from 0 with hidden columns included; the other columns shift. When null or not passed, a column keeps its place on update, and takes the array order on create"
    },
    "validations": {
     "type": "array",
@@ -89633,7 +89881,7 @@
    },
    "field_overrides": {
     "type": "array",
-    "description": "Fill item settings, replaced as a whole; when omitted on create, every fillable column is checked in the current column order. Form views (view_type=form) only; on other view types it returns 422.",
+    "description": "Settings of the columns on the fill page. On update they are merged by column: a column left out keeps its settings, and so does a key left out of a column; null clears `label`, `notes`, `private` or `privacy_safe`, `[]` clears `validations`, and an empty field_overrides clears every column, showing the hidden ones again. The first update that sends columns fixes the order of the fill page: reordering the table no longer changes it, and columns added to the table later come last. On create, a column left out is still shown, after those given; when omitted, every fillable column is checked in the current column order. Form views (view_type=form) only; on other view types it returns 422.",
     "items": {
      "type": "object",
      "description": "Configuration of one fill item of a form view",
@@ -89643,7 +89891,7 @@
      "properties": {
       "field_api_code": {
        "type": "string",
-       "description": "The column's api_code; the column must exist and be usable as a fill item, and cannot repeat within one request. A lookup or rollup column shown on the fill page needs its relation column not hidden"
+       "description": "The column's api_code; the column must exist and be usable as a fill item, and cannot repeat when a view is created; on update the last one given counts. A lookup or rollup column shown on the fill page needs its relation column not hidden"
       },
       "label": {
        "type": [
@@ -89664,14 +89912,14 @@
         "boolean",
         "null"
        ],
-       "description": "When true, hidden from the fill page; when not passed, follows the column's own setting"
+       "description": "When true, hidden from the fill page; while a relation column is hidden, an update hides its lookup and rollup columns too, even when it sends them back with null, and they stay hidden when the relation column is shown again, until each is passed with `private` false or null. When null, follows the column's own setting"
       },
       "position": {
        "type": [
         "integer",
         "null"
        ],
-       "description": "Position on the fill page; when not passed, the array order"
+       "description": "Place on the fill page after the change, counted from 0 with hidden columns included; the other columns shift. When null or not passed, a column keeps its place on update, and takes the array order on create"
       },
       "validations": {
        "type": "array",
@@ -90312,7 +90560,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "position": {
     "type": "integer",
@@ -90725,7 +90973,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -91512,7 +91760,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -92096,7 +92344,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -93415,7 +93663,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -93921,7 +94169,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -94417,7 +94665,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -95289,7 +95537,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -95963,7 +96211,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -96555,7 +96803,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -97423,7 +97671,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -98042,7 +98290,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "position": {
     "type": "integer",
@@ -98130,7 +98378,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -98396,7 +98644,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "position": {
     "type": "integer",
@@ -99798,7 +100046,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -100988,7 +101236,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -103353,7 +103601,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "position": {
     "type": "integer",
@@ -103491,7 +103739,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -104001,7 +104249,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -105791,7 +106039,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -106473,7 +106721,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -107551,7 +107799,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -107637,7 +107885,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -108191,7 +108439,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "position": {
     "type": "integer",
@@ -108421,7 +108669,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -109775,7 +110023,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -111366,7 +111614,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "position": {
     "type": "integer",
@@ -111605,7 +111853,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -112254,7 +112502,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -112360,7 +112608,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -112988,7 +113236,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "position": {
     "type": "integer",
@@ -114275,7 +114523,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -117109,7 +117357,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "position": {
     "type": "integer",
@@ -125142,7 +125390,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -125364,7 +125612,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "position": {
     "type": "integer",
@@ -125902,7 +126150,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -126485,7 +126733,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -127084,7 +127332,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -130265,7 +130513,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "position": {
       "type": "integer",
@@ -130345,7 +130593,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "position": {
       "type": "integer",
@@ -130576,7 +130824,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "position": {
       "type": "integer",
@@ -130807,7 +131055,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "position": {
       "type": "integer",
@@ -130856,7 +131104,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "position": {
       "type": "integer",
@@ -130944,7 +131192,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "position": {
       "type": "integer",
@@ -131102,7 +131350,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "position": {
       "type": "integer",
@@ -131189,7 +131437,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "position": {
       "type": "integer",
@@ -131262,7 +131510,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "position": {
       "type": "integer",
@@ -131342,7 +131590,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "position": {
       "type": "integer",
@@ -131501,7 +131749,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "position": {
       "type": "integer",
@@ -131847,7 +132095,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "position": {
       "type": "integer",
@@ -131918,7 +132166,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "position": {
       "type": "integer",
@@ -132097,7 +132345,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "position": {
       "type": "integer",
@@ -132206,7 +132454,7 @@
      },
      "private": {
       "type": "boolean",
-      "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+      "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
      },
      "position": {
       "type": "integer",
@@ -132461,7 +132709,7 @@
         },
         "private": {
          "type": "boolean",
-         "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+         "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
         },
         "position": {
          "type": "integer",
@@ -132541,7 +132789,7 @@
         },
         "private": {
          "type": "boolean",
-         "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+         "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
         },
         "position": {
          "type": "integer",
@@ -132772,7 +133020,7 @@
         },
         "private": {
          "type": "boolean",
-         "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+         "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
         },
         "position": {
          "type": "integer",
@@ -133003,7 +133251,7 @@
         },
         "private": {
          "type": "boolean",
-         "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+         "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
         },
         "position": {
          "type": "integer",
@@ -133052,7 +133300,7 @@
         },
         "private": {
          "type": "boolean",
-         "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+         "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
         },
         "position": {
          "type": "integer",
@@ -133140,7 +133388,7 @@
         },
         "private": {
          "type": "boolean",
-         "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+         "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
         },
         "position": {
          "type": "integer",
@@ -133298,7 +133546,7 @@
         },
         "private": {
          "type": "boolean",
-         "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+         "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
         },
         "position": {
          "type": "integer",
@@ -133385,7 +133633,7 @@
         },
         "private": {
          "type": "boolean",
-         "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+         "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
         },
         "position": {
          "type": "integer",
@@ -133458,7 +133706,7 @@
         },
         "private": {
          "type": "boolean",
-         "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+         "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
         },
         "position": {
          "type": "integer",
@@ -133538,7 +133786,7 @@
         },
         "private": {
          "type": "boolean",
-         "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+         "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
         },
         "position": {
          "type": "integer",
@@ -133697,7 +133945,7 @@
         },
         "private": {
          "type": "boolean",
-         "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+         "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
         },
         "position": {
          "type": "integer",
@@ -134043,7 +134291,7 @@
         },
         "private": {
          "type": "boolean",
-         "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+         "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
         },
         "position": {
          "type": "integer",
@@ -134114,7 +134362,7 @@
         },
         "private": {
          "type": "boolean",
-         "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+         "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
         },
         "position": {
          "type": "integer",
@@ -134293,7 +134541,7 @@
         },
         "private": {
          "type": "boolean",
-         "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+         "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
         },
         "position": {
          "type": "integer",
@@ -134402,7 +134650,7 @@
         },
         "private": {
          "type": "boolean",
-         "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+         "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
         },
         "position": {
          "type": "integer",
@@ -135894,7 +136142,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -137240,7 +137488,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -137725,7 +137973,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "position": {
     "type": "integer",
@@ -137883,7 +138131,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -138312,7 +138560,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -139373,7 +139621,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -142455,7 +142703,7 @@
    },
    "private": {
     "type": "boolean",
-    "description": "Hidden field: fillers do not see it, it is not checked for required, and an exam or evaluation does not score it"
+    "description": "Hidden field: fillers do not see it, staff do in the backend, where they fill it in after submission if its type takes a value; it is not checked for required, and an exam or evaluation does not score it. Hide a field only when told that fillers must not see it or that it is filled in after submission, never because its name sounds internal; a field filled in before submitting stays visible whoever fills it in, or it cannot be filled in"
    },
    "required": {
     "type": "boolean",
@@ -143038,6 +143286,33 @@
    "error_description": {
     "type": "string",
     "description": "Error description; multiple validation errors are joined with commas"
+   }
+  }
+ },
+ "VisitorBlockers": {
+  "type": "array",
+  "minItems": 1,
+  "items": {
+   "type": "object",
+   "required": [
+    "key",
+    "message"
+   ],
+   "properties": {
+    "key": {
+     "type": "string",
+     "enum": [
+      "disabled",
+      "closed",
+      "not_opened",
+      "creator_mobile_unbound"
+     ],
+     "description": "`disabled`: the form or its creator was banned; `closed`: it stopped collecting, or the form view is not published; `not_opened`: outside its opening times (forms only); `creator_mobile_unbound`: the creator of the form, or of the table the form view belongs to, has no mobile number bound"
+    },
+    "message": {
+     "type": "string",
+     "description": "Reason to show the form's manager"
+    }
    }
   }
  },
