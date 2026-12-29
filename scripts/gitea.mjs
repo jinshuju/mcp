@@ -1,6 +1,6 @@
-// What the workflow scripts share about Gitea: the job's token, server and repository, its API, pushing with the
-// token, and rebuilding a branch from the checkout to open or refresh its pull request (the spec-sync, release and
-// deploy pull requests), or merging or closing it.
+// What the workflow scripts share about Gitea: the job's token, server and repository, its API, committing the working
+// tree, pushing with the token, and opening, refreshing or closing a branch's pull request (the spec-sync, release and
+// deploy pull requests).
 import { execFileSync } from 'node:child_process';
 
 /** Runs git and returns its output; stderr goes to the job log. */
@@ -11,6 +11,16 @@ export function required(name) {
   const value = process.env[name];
   if (!value) throw new Error(`${name} is not set`);
   return value;
+}
+
+/** Commits the working tree as the actions user, on a detached HEAD so that no local branch moves; returns its sha. */
+export function commit(message) {
+  git(['config', 'user.name', 'gitea-actions[bot]']);
+  git(['config', 'user.email', `gitea-actions[bot]@noreply.${new URL(required('GITHUB_SERVER_URL')).host}`]);
+  git(['checkout', '--quiet', '--detach']);
+  git(['add', '--all']);
+  git(['commit', '--quiet', '--message', message]);
+  return git(['rev-parse', 'HEAD']).trim();
 }
 
 /** The job's view of Gitea, from GITEA_TOKEN, GITHUB_SERVER_URL and GITHUB_REPOSITORY. */
@@ -69,15 +79,10 @@ export function gitea() {
   }
 
   /**
-   * Commits the working tree on `branch`, rebuilt from HEAD so it carries exactly this diff, force-pushes it and opens
-   * the pull request against `base`, or refreshes the title and body of the one already open for the branch.
+   * Force-pushes HEAD to `branch`, so it carries exactly that, and opens the pull request against `base`, or refreshes
+   * the title and body of the one already open for the branch.
    */
   async function upsertPullRequest({ branch, base, title, body, labels = [] }) {
-    git(['config', 'user.name', 'gitea-actions[bot]']);
-    git(['config', 'user.email', `gitea-actions[bot]@noreply.${new URL(server).host}`]);
-    git(['checkout', '--quiet', '-B', branch]);
-    git(['add', '--all']);
-    git(['commit', '--quiet', '--message', title]);
     push(`HEAD:refs/heads/${branch}`, { force: true });
     const open = await openPullRequest(base, branch);
     if (open) {
@@ -90,14 +95,6 @@ export function gitea() {
     return `Opened ${pr.html_url}`;
   }
 
-  /** Merges the pull request, only while `sha` is its head and the base branch can fast-forward to it. */
-  const mergePullRequest = (number, sha) =>
-    api('POST', `/repos/${repo}/pulls/${number}/merge`, {
-      do: 'fast-forward-only',
-      head_commit_id: sha,
-      delete_branch_after_merge: true
-    });
-
   /** Closes the pull request open from `branch` into `base`, when there is one. */
   async function closePullRequest({ branch, base }) {
     const open = await openPullRequest(base, branch);
@@ -106,5 +103,5 @@ export function gitea() {
     return `Closed ${open.html_url}`;
   }
 
-  return { repo, api, push, fetchRef, openPullRequest, upsertPullRequest, mergePullRequest, closePullRequest };
+  return { repo, api, push, fetchRef, upsertPullRequest, closePullRequest };
 }

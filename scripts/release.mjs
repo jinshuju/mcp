@@ -18,13 +18,11 @@
 // Usage, in a Gitea Actions job: GITEA_TOKEN=… node scripts/release.mjs
 //   node scripts/release.mjs --dry-run   prints what the run would do without touching anything.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { git, gitea, required } from './gitea.mjs';
+import { commit, git, gitea, required } from './gitea.mjs';
+import { deployedVersion, nextDeploy, waitingForDeploy, writeVersion } from './version.mjs';
 
 const RELEASE_BRANCH = 'chore/release';
 const DEPLOY_BRANCH = 'chore/deploy';
-const VERSION_FILE = 'src/version.ts';
-// The version in src/version.ts: the string on the line marked `// x-release-version`.
-const VERSION_IN_FILE = /'([^']*)'(?=.*\/\/ x-release-version)/;
 // Headings by commit type, as release-please-config.json had them; other types are not listed and release nothing
 // on their own.
 const SECTIONS = { feat: 'Features', fix: 'Fixes', perf: 'Performance', revert: 'Reverts' };
@@ -35,7 +33,6 @@ const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
 // Links point at the public GitHub mirror, as the earlier CHANGELOG entries do.
 const repoUrl = pkg.repository.url.replace(/^git\+/, '').replace(/\.git$/, '');
 const current = pkg.version;
-const deployed = readFileSync(VERSION_FILE, 'utf8').match(VERSION_IN_FILE)[1];
 const tagOf = (version) => `v${version}`;
 const changelog = readFileSync('CHANGELOG.md', 'utf8');
 const head = git(['rev-parse', 'HEAD']).trim();
@@ -139,8 +136,6 @@ const json = (file, edit) => {
   edit(data);
   writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
 };
-const writeVersion = (version) =>
-  writeFileSync(VERSION_FILE, readFileSync(VERSION_FILE, 'utf8').replace(VERSION_IN_FILE, `'${version}'`));
 
 async function releasePullRequest() {
   if (!releaseAs && !commits.some((c) => c.breaking || Object.hasOwn(SECTIONS, c.type))) {
@@ -161,6 +156,7 @@ async function releasePullRequest() {
   const at = lines.findIndex((l) => l.startsWith('## '));
   lines.splice(at < 0 ? lines.length : at, 0, ...entry.split('\n'));
   writeFileSync('CHANGELOG.md', lines.join('\n'));
+  commit(title);
   console.log(
     await g.upsertPullRequest({
       branch: RELEASE_BRANCH,
@@ -176,22 +172,19 @@ await releasePullRequest();
 
 // 3. Open or refresh the deploy pull request for what landed since the version last changed, or close it.
 async function deployPullRequest() {
-  // Along the first parent: a merge commit is where main saw the file change, whichever side wrote it.
-  const since = git(['log', '--first-parent', '-1', '--format=%H', '--', VERSION_FILE]).trim();
-  const landed = git(['log', '--no-merges', '--format=* %s (%h)', `${since}..HEAD`]).trim();
+  const landed = waitingForDeploy();
   if (!landed) {
     const closed = dryRun ? undefined : await g.closePullRequest({ branch: DEPLOY_BRANCH, base: base() });
-    console.log(closed ?? `Nothing to deploy since ${deployed} landed.`);
+    console.log(closed ?? `Nothing to deploy since ${deployedVersion()} landed.`);
     return;
   }
-  const [major, minor, patch] = deployed.split('.').map(Number);
-  const version = `${major}.${minor}.${patch + 1}`;
-  const title = `chore(main): deploy ${version}`;
+  const { version, title } = nextDeploy();
   if (dryRun) {
     console.log(`Would open "${title}" with:\n\n${landed}\n`);
     return;
   }
   writeVersion(version);
+  commit(title);
   console.log(
     await g.upsertPullRequest({
       branch: DEPLOY_BRANCH,

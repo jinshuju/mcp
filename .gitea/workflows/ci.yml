@@ -6,8 +6,7 @@ name: CI
 #                release pull request current
 #   evals        after the tests pass on main with the defaults, or on demand (Actions → CI → Run workflow) with the
 #                inputs below
-#   merge-sync   merges the nightly spec sync (spec-sync.yml) after its tests pass
-#   deploy-sync  merges the deploy pull request after that, once the tests and the evals pass on main
+# The nightly spec sync (spec-sync.yml) calls it for the tests and the evals before its commit lands on main.
 # Releasing is deploy.yml (WDL, on the merged release commit) and GitHub's release.yml (npm, on the tag pre-release
 # pushes). Claude's review stays in code-review.yml: it also runs on label changes, and a label change running this
 # workflow would write its skipped jobs' statuses over the pull request's test results (one status per job name).
@@ -38,6 +37,16 @@ on:
         description: Eval repeats per combination
         required: false
         default: '1'
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to test
+        type: string
+        required: true
+      skip-evals:
+        description: Run the tests only
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -62,6 +71,8 @@ jobs:
         node: [22, 24]
     steps:
       - uses: builtin:checkout
+        with:
+          ref: ${{ inputs.ref }} # empty unless called: the run's own commit
       # A container job's workspace may belong to another user than the one running git, which git refuses by default.
       - run: git config --global --add safe.directory '*'
       # Was setup-node's cache: npm; stored in the runner's S3 cache.
@@ -148,7 +159,7 @@ jobs:
   #   vars.EVAL_MIN_PASS_RATE             Pass rate (percent) under which the job fails; 95 when unset
   evals:
     name: Evals
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && !inputs.skip-evals
     needs: test
     runs-on: docker
     timeout-minutes: 300
@@ -169,6 +180,8 @@ jobs:
       EVAL_MIN_PASS_RATE: ${{ vars.EVAL_MIN_PASS_RATE || '95' }}
     steps:
       - uses: builtin:checkout
+        with:
+          ref: ${{ inputs.ref }} # empty unless called: the run's own commit
       # A container job's workspace may belong to another user than the one running git, which git refuses by default.
       - run: git config --global --add safe.directory '*'
       - uses: self:actions/cache@v4
@@ -210,52 +223,3 @@ jobs:
       # upload-artifact prints GitHub's .../artifacts/<id> link, which 404s on Gitea: its download link takes the name.
       - if: always() && steps.artifact.outputs.artifact-id != ''
         run: echo "Download from Gitea at ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts/eval-results?attempt=${{ github.run_attempt }}"
-
-  # The two merges that take a spec sync to production with nobody watching (scripts/auto-merge.mjs). `needs` is the
-  # gate: a job that failed, was cancelled or was skipped skips the merge. Only what claude_bot started gets here, so a
-  # person's merge deploys nothing by itself; a sync that a person merged, removals included, goes out with the next one
-  # unless they deploy it first. They merge with the bot's token, because Gitea starts no workflow for what the job
-  # token does. Disabling spec-sync.yml under Actions stops all of it.
-  merge-sync:
-    name: Merge the spec sync
-    if: github.event_name == 'pull_request' && github.head_ref == 'chore/sync-openapi' && github.actor == 'claude_bot'
-    needs: test
-    runs-on: docker
-    timeout-minutes: 10
-    container:
-      image: node:22
-    steps:
-      - uses: builtin:checkout
-        with:
-          # The commit the tests ran on, and its parent to compare the tools with.
-          ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 2
-      # A container job's workspace may belong to another user than the one running git, which git refuses by default.
-      - run: git config --global --add safe.directory '*'
-      - name: Look for removed tools and parameters
-        id: summary
-        run: node scripts/sync-summary.mjs HEAD^ HEAD
-      - name: Merge
-        if: steps.summary.outputs.removals == ''
-        env:
-          GITEA_TOKEN: ${{ secrets.CLAUDE_REVIEW_TOKEN }}
-        run: node scripts/auto-merge.mjs sync
-
-  deploy-sync:
-    name: Deploy the spec sync
-    if: github.event_name == 'push' && github.actor == 'claude_bot'
-    needs: [test, pre-release, evals]
-    runs-on: docker
-    timeout-minutes: 10
-    container:
-      image: node:22
-    steps:
-      - uses: builtin:checkout
-        with:
-          # The commits since the last deploy.
-          fetch-depth: 0
-      # A container job's workspace may belong to another user than the one running git, which git refuses by default.
-      - run: git config --global --add safe.directory '*'
-      - env:
-          GITEA_TOKEN: ${{ secrets.CLAUDE_REVIEW_TOKEN }}
-        run: node scripts/auto-merge.mjs deploy

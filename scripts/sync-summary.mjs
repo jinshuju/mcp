@@ -1,5 +1,5 @@
-// Describes how a spec sync changed the generated tools, as the spec-sync PR's title and body.
-// The PR is squash-merged under its title, so the title is the line that lands in CHANGELOG.md.
+// Describes how a spec sync changed the generated tools: a title for its commit and its pull request, and the pull
+// request's body. The title is the line that lands in CHANGELOG.md.
 //
 // Usage: node scripts/sync-summary.mjs [base] [head]
 //   base defaults to HEAD, head to the working tree. In a workflow job it also writes `title`, `body` and `removals` to
@@ -84,7 +84,7 @@ const changedSchemas = union(keys(schemasBefore), keys(schemasAfter))
 const added = minus([...after.keys()], [...before.keys()]);
 const removed = minus([...before.keys()], [...after.keys()]);
 const changed = []; // { name, notes, schemas, fields }
-// Tools and parameters that clients may still use. CI passes without them, so ci.yml leaves such a sync to a person.
+// Tools and parameters that clients may still use. CI passes without them, so spec-sync.mjs leaves such a sync to a person.
 const removals = [...removed];
 for (const [name, tool] of after) {
   const old = before.get(name);

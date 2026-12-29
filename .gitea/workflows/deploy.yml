@@ -12,6 +12,9 @@ name: Deploy
 # token, and events raised by the actions user start no workflow, so neither `release:` nor a tag push could be the
 # trigger.
 #
+# For the same reason the nightly spec sync (spec-sync.yml) calls this workflow for the deploy commit it lands. That
+# deploy is a job of the sync's run, and rerunning it there goes back to its commit.
+#
 # Secrets / variables needed, on the repository or the jinshuju organization:
 #   secrets.WDL_ADMIN_TOKEN  Control-plane token of the namespace (what `wdl token` stores for deploys by hand)
 #   vars.WDL_CONTROL_URL     Control-plane URL
@@ -22,20 +25,26 @@ on:
     branches: [main]
     paths: [src/version.ts]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to deploy, one that is on main
+        type: string
+        required: true
 
 permissions:
   contents: read
-
-# Queued deploys wait instead of being cancelled: a cancelled deploy may already have promoted its version.
-concurrency:
-  group: deploy
-  cancel-in-progress: false
 
 jobs:
   deploy:
     name: Deploy to WDL
     runs-on: docker
     timeout-minutes: 20
+    # Queued deploys wait instead of being cancelled: a cancelled deploy may already have promoted its version. On the
+    # job, because Gitea ignores a called workflow's own concurrency.
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
     container:
       image: node:22
     env:
@@ -54,7 +63,7 @@ jobs:
       # Pinned to the run's commit, so a rerun deploys the same commit again.
       - uses: builtin:checkout
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ inputs.ref || github.sha }}
       # A container job's workspace may belong to another user than the one running git, which git refuses by default.
       - run: git config --global --add safe.directory '*'
       - uses: self:actions/cache@v4

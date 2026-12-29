@@ -1,13 +1,24 @@
 name: Sync openapi.yaml
 
-# Fetches the live openapi.yaml once a night; when it changed, regenerates the tools and opens a pull request
-# (scripts/open-sync-pr.mjs). This is how jinshuju/mcp follows openapi.yaml with nobody watching: ci.yml merges the
-# pull request once its tests pass, and then the deploy pull request once main's tests and evals pass. A sync that
-# removes a tool or a parameter waits for a person. A manual run goes the same way, all the way to production.
+# Fetches the live openapi.yaml once a night. When it changed, the tools are regenerated and this one run takes them to
+# production with nobody watching:
+#   sync          commits the sync, and on top of it the version bump of a deploy, and pushes both to
+#                 chore/sync-candidate
+#   checks        ci.yml's tests and evals, on that commit
+#   land          fast-forwards main to it once they pass; a main that has moved on since refuses it
+#   deploy        deploy.yml, on that commit
+#   release       brings the release and the deploy pull request up to date, as ci.yml does after any other push to main
+# It opens a pull request for a person instead when
+#   - main has commits waiting for a deploy, which would go out with the sync: only the tests run then
+#   - the sync removes a tool or a parameter: only the tests run then
+#   - the tests or the evals fail (rerun the failed job to carry on), or main has moved on since
+# That pull request carries the sync alone, without the version bump, so merging it deploys nothing by itself.
 #
-# Secrets needed, on the repository or the jinshuju organization:
-#   secrets.CLAUDE_REVIEW_TOKEN  Token of claude_bot, the code review's too: may push to this repository and merge its
-#                                pull requests
+# It has to be one run: the job token does all the writing, and Gitea starts no workflow for the events that raises, so
+# neither ci.yml nor deploy.yml would follow a push of it.
+#
+# A manual run goes the same way, all the way to production. From another branch it lands on that branch, and neither
+# deploys nor touches the release and deploy pull requests. Secrets and variables: see ci.yml and deploy.yml.
 on:
   schedule:
     - cron: '17 19 * * *' # 03:17 Beijing time, daily
@@ -16,14 +27,29 @@ on:
 permissions:
   contents: read
 
+# One at a time, as they share the candidate branch. Never cancelled: the run may be deploying.
+concurrency:
+  group: spec-sync
+  cancel-in-progress: false
+
 jobs:
   sync:
+    name: Sync
     runs-on: docker
     timeout-minutes: 30
     container:
       image: node:22
+    permissions:
+      contents: write
+    outputs:
+      sync: ${{ steps.commit.outputs.sync }}
+      sha: ${{ steps.commit.outputs.sha }}
+      unattended: ${{ steps.commit.outputs.unattended }}
     steps:
       - uses: builtin:checkout
+        with:
+          # The commits since the last deploy.
+          fetch-depth: 0
       # A container job's workspace may belong to another user than the one running git, which git refuses by default.
       - run: git config --global --add safe.directory '*'
       - uses: self:actions/cache@v4
@@ -36,11 +62,107 @@ jobs:
       - name: Describe the tool changes
         id: summary
         run: node scripts/sync-summary.mjs
-      # With the bot's token: opened with the job token, the pull request would run no CI (Gitea ignores the events its
-      # own actions user raises, as GitHub did with GITHUB_TOKEN).
+      - name: Commit the sync
+        id: commit
+        env:
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+          TITLE: ${{ steps.summary.outputs.title }}
+          REMOVALS: ${{ steps.summary.outputs.removals }}
+        run: node scripts/spec-sync.mjs commit
+
+  checks:
+    name: Checks
+    needs: sync
+    if: needs.sync.outputs.sha != ''
+    uses: ./.gitea/workflows/ci.yml
+    with:
+      ref: ${{ needs.sync.outputs.sha }}
+      skip-evals: ${{ needs.sync.outputs.unattended != 'true' }}
+    secrets: inherit
+
+  land:
+    name: Land
+    needs: [sync, checks]
+    if: needs.sync.outputs.unattended == 'true' && needs.checks.result == 'success'
+    runs-on: docker
+    timeout-minutes: 10
+    container:
+      image: node:22
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: builtin:checkout
+        with:
+          ref: ${{ needs.sync.outputs.sha }}
+          # git needs the base branch's commit at hand to see that this is a fast-forward.
+          fetch-depth: 0
+      - run: git config --global --add safe.directory '*'
+      - env:
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+        run: node scripts/spec-sync.mjs land
+
+  deploy:
+    name: Deploy
+    needs: [sync, land]
+    if: github.ref == 'refs/heads/main' && needs.land.result == 'success'
+    uses: ./.gitea/workflows/deploy.yml
+    with:
+      ref: ${{ needs.sync.outputs.sha }}
+    secrets: inherit
+
+  release:
+    name: Pre-release
+    needs: [sync, land]
+    if: github.ref == 'refs/heads/main' && needs.land.result == 'success'
+    runs-on: docker
+    timeout-minutes: 10
+    container:
+      image: node:22
+    permissions:
+      contents: write
+      pull-requests: write
+    # Queued with ci.yml's job of that name, which does the same.
+    concurrency:
+      group: pre-release
+      cancel-in-progress: false
+    steps:
+      - uses: builtin:checkout
+        with:
+          ref: ${{ needs.sync.outputs.sha }}
+          # The commits since the last tag.
+          fetch-depth: 0
+      - run: git config --global --add safe.directory '*'
+      - env:
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+        run: node scripts/release.mjs
+
+  pull-request:
+    name: Open a pull request
+    needs: [sync, checks, land]
+    if: always() && needs.sync.outputs.sync != '' && needs.land.result != 'success'
+    runs-on: docker
+    timeout-minutes: 10
+    container:
+      image: node:22
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: builtin:checkout
+        with:
+          ref: ${{ needs.sync.outputs.sync }}
+          # The commits since the last deploy.
+          fetch-depth: 0
+      - run: git config --global --add safe.directory '*'
+      - name: Describe the tool changes
+        id: summary
+        run: node scripts/sync-summary.mjs HEAD^ HEAD
       - name: Open or update the pull request
         env:
-          GITEA_TOKEN: ${{ secrets.CLAUDE_REVIEW_TOKEN }}
-          PR_TITLE: ${{ steps.summary.outputs.title }}
-          PR_BODY: ${{ steps.summary.outputs.body }}
-        run: node scripts/open-sync-pr.mjs
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+          TITLE: ${{ steps.summary.outputs.title }}
+          BODY: ${{ steps.summary.outputs.body }}
+          UNATTENDED: ${{ needs.sync.outputs.unattended }}
+          CHECKS: ${{ needs.checks.result }}
+        run: node scripts/spec-sync.mjs pull-request
