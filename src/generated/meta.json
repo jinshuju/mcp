@@ -3,7 +3,7 @@
     "title": "Jinshuju API v1",
     "version": "1.0",
     "apiVersion": "2026-11-12",
-    "sha256": "cdb82cec6ca4f34f"
+    "sha256": "4355aac6f11ad3df"
   },
   "baseUrl": "https://jinshuju.net/api/v1",
   "toolCount": 65,

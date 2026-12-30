@@ -20099,7 +20099,7 @@ components:
               type:
               - string
               - 'null'
-              description: The Jiri conversation this version was delivered in, the last one to change the artifact, or for a version restored from an earlier one the conversation that delivered that one; null unless the current user delivered it
+              description: The Jiri conversation this version was made in. For a page restored from an earlier version, the one that made that version; for a site changed or restored outside a conversation, the last one to change it before. Null unless it is the current user's and still there
             download_url:
               type:
               - string
