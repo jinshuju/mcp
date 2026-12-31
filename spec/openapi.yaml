@@ -7916,7 +7916,11 @@ paths:
               schema:
                 $ref: '#/components/schemas/PublishedArtifactError'
         '403':
-          $ref: '#/components/responses/Forbidden'
+          description: 'The artifact''s creator has to bind a mobile number before a page only its members open gives its link, one given before included, which still opens: the current user (`mobile_unbound`) or another member (`artifact_creator_mobile_unbound`, or `form_creator_mobile_unbound` when they created a form the page writes to as well); on a plan without online links this is answered before `paid_plan_required`, for a page open to others too. Or the OAuth token lacks its scope'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublishedArtifactError'
         '404':
           description: The artifact does not exist or the current user is not one of its members, or it has no share yet and the current user only views it or it is a multi-file project never published (`not_shared`)
           content:
@@ -7969,7 +7973,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/PublishedArtifactError'
         '403':
-          description: The current user only views the artifact (`manager_required`), sharing beyond `private` is not open to this account, the page shows data from a form the current user does not manage (`data_grant_forbidden`), or the OAuth token lacks its scope
+          description: 'The current user only views the artifact (`manager_required`), sharing beyond `private` is not open to this account, the artifact''s creator has to bind a mobile number before it is shared beyond `private`: the current user (`mobile_unbound`) or another member (`artifact_creator_mobile_unbound`, or `form_creator_mobile_unbound` when they created a form the page writes to as well), the page shows data from a form the current user does not manage (`data_grant_forbidden`), or the OAuth token lacks its scope'
           content:
             application/json:
               schema:
@@ -12747,6 +12751,7 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           description: When every choice gets its full quota back, as in `RadioButtonInput`. Only on form and table reads of a choice field with a limit on some choice
         hide_quota:
           type: boolean
@@ -14138,10 +14143,10 @@ components:
           - datetime
           - boolean
           -
-          description: 'How the result is shown. It follows the formula: a save that changes the formula sets it from the type of the formula''s result, as the form editor does. Only FormulaField columns take it'
+          description: 'How the result is shown. It follows the formula: a save sets it from the type of the formula''s result and replaces a value given here. Only FormulaField columns take it'
         result_display_as_date:
           type: boolean
-          description: 'Older spelling of result_display_type=datetime. It follows the formula: a save that changes the formula sets it from the type of the formula''s result, as the form editor does. Only FormulaField columns take it'
+          description: 'Older spelling of result_display_type=datetime. It follows the formula: a save sets it from the type of the formula''s result and replaces a value given here. Only FormulaField columns take it'
       allOf:
       - description: With calculable=true, every choice needs an operand_value; on a CascadeDropDown column, every last-level choice
         if:
@@ -15669,13 +15674,13 @@ components:
           maxItems: 20
           items:
             type: string
-          description: Replaces the display fields; a display field named again keeps its settings. On a plan with form associations, adding one past its quota is refused with 402
+          description: Replaces the display fields; a display field named again keeps its settings, and an added one is masked unless the field masks none of those it has. On a plan with form associations, adding one past its quota is refused with 402
         masked_display_field_api_codes:
           type: array
           maxItems: 20
           items:
             type: string
-          description: 'Replaces the masked display fields: api_code of the display fields whose values are masked where the form shows the matched record, e.g. 138****1234; each is one of the display fields (display_field_api_codes, when sent along) and has a value to mask: a mobile, email, name, ID card or telephone field, or a table or matrix holding one; [] unmasks them all'
+          description: 'Replaces the masked display fields: api_code of the display fields whose values are masked where the form shows the matched record, e.g. 138****1234; each is one of the display fields (display_field_api_codes, when sent along) and has a value to mask: a mobile, email, name, ID card or telephone field, or a table or matrix holding one. Certificate and bank card numbers are masked on the fill page whether listed or not; [] unmasks them all'
         prompts:
           type: object
           additionalProperties:
@@ -15763,8 +15768,9 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
-          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day) or of each Monday (per_week); null for fixed'
+          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day), of each Monday (per_week) or of the 1st of each month (per_month); null for fixed'
         hide_quota:
           type: boolean
           description: Do not show fillers how many places a choice has left
@@ -16234,10 +16240,10 @@ components:
           - datetime
           - boolean
           -
-          description: How the result is shown
+          description: 'How the result is shown. It follows the formula: a save sets it from the type of the formula''s result and replaces a value given here'
         result_display_as_date:
           type: boolean
-          description: Older spelling of result_display_type=datetime
+          description: 'Older spelling of result_display_type=datetime. It follows the formula: a save sets it from the type of the formula''s result and replaces a value given here'
         allow_multiple_items:
           type: boolean
           description: One submission can book several items
@@ -16259,7 +16265,7 @@ components:
           description: api_code of the association key fields
         privacy_safe:
           type: boolean
-          description: 'Privacy protection of the association: the fill page lists none of the associated form''s records and offers only the ones matching what the filler types, which has to be the exact value when the key is a text, name, mobile, email, telephone or ID card field, or a text, link or sequence column of a table. It masks nothing; masked_display_field_api_codes masks the values of display fields'
+          description: 'Privacy protection of the association: the fill page lists none of the associated form''s records and offers only the ones matching what the filler types, which has to be the exact value when the key is a text, name, mobile, email, telephone or ID card field, or a text, link or sequence column of a table. On by default for a new field, and always on when a key holds certificate or bank card numbers. It masks nothing; masked_display_field_api_codes masks the values of display fields'
         scope_conditions:
           type: array
           description: Conditions of a LookupField / RollupField (on columns of the related table) or of a FormAssociation (on fields of the associated form). Conditions sharing a `group_index` are joined by AND, or by OR when it is negative, and the groups are joined by OR; leaving it out is group 0. An empty array removes the conditions
@@ -20215,6 +20221,7 @@ components:
       - id
       - artifact_id
       - version
+      - mobile_refusal
       - data
       properties:
         id:
@@ -20230,6 +20237,24 @@ components:
           - integer
           - 'null'
           description: The version number; null for a version stored before artifacts were numbered
+        mobile_refusal:
+          type:
+          - object
+          - 'null'
+          description: Set while the version gets no share link, one only its members open included, because its artifact's creator has to bind a mobile number
+          required:
+          - error
+          - error_description
+          properties:
+            error:
+              type: string
+              enum:
+              - mobile_unbound
+              - form_creator_mobile_unbound
+              - artifact_creator_mobile_unbound
+              description: 'Who has to bind it, always the artifact''s creator: the current user (`mobile_unbound`), another member (`artifact_creator_mobile_unbound`), or another member who created a form the page writes to as well (`form_creator_mobile_unbound`)'
+            error_description:
+              type: string
         data:
           type: array
           items:
@@ -20521,6 +20546,9 @@ components:
           - file_missing
           - invalid_audience
           - share_disabled
+          - mobile_unbound
+          - form_creator_mobile_unbound
+          - artifact_creator_mobile_unbound
           - paid_plan_required
           - internal_unavailable
           - version_banned
@@ -20548,8 +20576,10 @@ components:
           - internal
           - public
         url:
-          type: string
-          description: The share link
+          type:
+          - string
+          - 'null'
+          description: The share link. Null while only its members may open the page and its creator has bound no mobile number
         published_version:
           type: object
           description: The version visitors see
@@ -20570,6 +20600,22 @@ components:
             room:
               type: boolean
               description: The version connects to a room (`gd.room`), whose owner opens the share link with `login=1` to host it
+        form_mobile_refusal:
+          type:
+          - object
+          - 'null'
+          description: 'Only where one share is read or changed. The link works, but a form the published version writes to takes no entry until its creator binds a mobile number, whose is told here; null when none waits'
+          required:
+          - error
+          - error_description
+          properties:
+            error:
+              type: string
+              enum:
+              - mobile_unbound
+              - form_creator_mobile_unbound
+            error_description:
+              type: string
         banned:
           type: boolean
           description: The published version was banned for its content, so the link opens to no one until another version is published
@@ -21026,7 +21072,7 @@ components:
           type: string
           description: 'Operator, the same as the entry list filters: eq, ne, any_in, none_in, between, not_between, null, not_null, gte, gt, lte, lt, like, not_like, match, within_last; the aliases start / end / equal / not_equal are equivalent to gte / lte / eq / ne respectively. The server decides which subset each field type supports. On choice fields, eq / ne are saved as any_in / none_in and the value is turned into an array. within_last is saved as between with the matching rolling range, see value.'
         value:
-          description: 'Condition value; its type depends on the field and the operator: a two-element array for between / not_between, or on a date field one of the rolling ranges the data page offers: today, yesterday, tomorrow, this_week, last_week, this_month, last_month, next_month, last_1, last_3, last_7, last_30 (last_N runs from N days ago at 00:00 to the end of today, counted again each time the view is read); {"unit": "day", "n": 30} for within_last, where n is 1, 3, 7 or 30 and the condition is saved as between last_N; on choice fields, pass choice api_codes or choice texts, with "null" meaning not filled in; null / not_null take no value.'
+          description: 'Condition value; its type depends on the field and the operator: a two-element array for between / not_between, or on a date field one of the rolling ranges the data page offers: today, yesterday, tomorrow, this_week, last_week, this_month, last_month, next_month, last_1, last_3, last_7, last_30, next_7, next_30 (last_N runs from N days ago at 00:00 to the end of today, next_N from today at 00:00 to the end of the day N days later, both counted again each time the view is read); {"unit": "day", "n": 30} for within_last, where n is 1, 3, 7 or 30 and the condition is saved as between last_N; on choice fields, pass choice api_codes or choice texts, with "null" meaning not filled in; null / not_null take no value.'
         scope_attr:
           type: string
           enum:
@@ -21832,6 +21878,11 @@ components:
           type: boolean
           default: false
           description: Whether SMS verification is required (applies to mobile fields only)
+        placeholder:
+          type:
+          - string
+          - 'null'
+          description: Hint shown in the search field's empty input (applies to fields the visitor types into, not to choice, date or cascade fields)
     OpensearchSearchFieldRule:
       type: object
       required:
@@ -23037,8 +23088,9 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
-          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day) or of each Monday (per_week); null for fixed'
+          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day), of each Monday (per_week) or of the 1st of each month (per_month); null for fixed'
         hide_quota:
           type: boolean
           description: Do not show fillers how many places a choice has left
@@ -23186,8 +23238,9 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
-          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day) or of each Monday (per_week); null for fixed'
+          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day), of each Monday (per_week) or of the 1st of each month (per_month); null for fixed'
         hide_quota:
           type: boolean
           description: Do not show fillers how many places a choice has left
@@ -23320,8 +23373,9 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
-          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day) or of each Monday (per_week); null for fixed'
+          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day), of each Monday (per_week) or of the 1st of each month (per_month); null for fixed'
         hide_quota:
           type: boolean
           description: Do not show fillers how many places a choice has left
@@ -24466,8 +24520,9 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
-          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day) or of each Monday (per_week); null for fixed'
+          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day), of each Monday (per_week) or of the 1st of each month (per_month); null for fixed'
         hide_quota:
           type: boolean
           description: Do not show fillers how many places a choice has left
@@ -24593,8 +24648,9 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
-          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day) or of each Monday (per_week); null for fixed'
+          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day), of each Monday (per_week) or of the 1st of each month (per_month); null for fixed'
         hide_quota:
           type: boolean
           description: Do not show fillers how many places a choice has left
@@ -24996,10 +25052,10 @@ components:
           - datetime
           - boolean
           -
-          description: How the result is shown
+          description: 'How the result is shown. It follows the formula: a save sets it from the type of the formula''s result and replaces a value given here'
         result_display_as_date:
           type: boolean
-          description: Older spelling of result_display_type=datetime
+          description: 'Older spelling of result_display_type=datetime. It follows the formula: a save sets it from the type of the formula''s result and replaces a value given here'
         precision:
           type:
           - integer
@@ -25179,7 +25235,7 @@ components:
           maxItems: 20
           items:
             type: string
-          description: 'api_code of the display fields whose values are masked where the form shows the matched record, e.g. 138****1234; each is one of the display fields (display_field_api_codes, when sent along) and has a value to mask: a mobile, email, name, ID card or telephone field, or a table or matrix holding one; none by default'
+          description: 'api_code of the display fields whose values are masked where the form shows the matched record, e.g. 138****1234; each is one of the display fields (display_field_api_codes, when sent along) and has a value to mask: a mobile, email, name, ID card or telephone field, or a table or matrix holding one. Certificate and bank card numbers are masked on the fill page whether listed or not; all display fields by default'
         prompts:
           type: object
           additionalProperties:
@@ -25199,7 +25255,7 @@ components:
           description: api_code of the association key fields
         privacy_safe:
           type: boolean
-          description: 'Privacy protection of the association: the fill page lists none of the associated form''s records and offers only the ones matching what the filler types, which has to be the exact value when the key is a text, name, mobile, email, telephone or ID card field, or a text, link or sequence column of a table. It masks nothing; masked_display_field_api_codes masks the values of display fields'
+          description: 'Privacy protection of the association: the fill page lists none of the associated form''s records and offers only the ones matching what the filler types, which has to be the exact value when the key is a text, name, mobile, email, telephone or ID card field, or a text, link or sequence column of a table. On by default for a new field, and always on when a key holds certificate or bank card numbers. It masks nothing; masked_display_field_api_codes masks the values of display fields'
         scope_conditions:
           type: array
           description: Offers only the records of the associated form that match. Conditions sharing a `group_index` are joined by AND, or by OR when it is negative, and the groups are joined by OR; leaving it out is group 0. An empty array removes the conditions and offers every record. While the field keeps conditions, a new `associated_form_token` needs them sent along
@@ -25352,8 +25408,9 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
-          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day) or of each Monday (per_week); null for fixed'
+          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day), of each Monday (per_week) or of the 1st of each month (per_month); null for fixed'
         hide_quota:
           type: boolean
           description: Do not show fillers how many places a choice has left
@@ -25474,8 +25531,9 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
-          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day) or of each Monday (per_week); null for fixed'
+          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day), of each Monday (per_week) or of the 1st of each month (per_month); null for fixed'
         hide_quota:
           type: boolean
           description: Do not show fillers how many places a choice has left
@@ -25897,8 +25955,9 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
-          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day) or of each Monday (per_week); null for fixed'
+          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day), of each Monday (per_week) or of the 1st of each month (per_month); null for fixed'
         hide_quota:
           type: boolean
           description: Do not show fillers how many places a choice has left
@@ -26073,8 +26132,9 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
-          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day) or of each Monday (per_week); null for fixed'
+          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day), of each Monday (per_week) or of the 1st of each month (per_month); null for fixed'
         hide_quota:
           type: boolean
           description: Do not show fillers how many places a choice has left
@@ -26246,8 +26306,9 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
-          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day) or of each Monday (per_week); null for fixed'
+          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day), of each Monday (per_week) or of the 1st of each month (per_month); null for fixed'
         hide_quota:
           type: boolean
           description: Do not show fillers how many places a choice has left
@@ -26395,8 +26456,9 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
-          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day) or of each Monday (per_week); null for fixed'
+          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day), of each Monday (per_week) or of the 1st of each month (per_month); null for fixed'
         hide_quota:
           type: boolean
           description: Do not show fillers how many places a choice has left
@@ -26561,8 +26623,9 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
-          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day) or of each Monday (per_week); null for fixed'
+          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day), of each Monday (per_week) or of the 1st of each month (per_month); null for fixed'
         hide_quota:
           type: boolean
           description: Do not show fillers how many places a choice has left
@@ -26710,8 +26773,9 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
-          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day) or of each Monday (per_week); null for fixed'
+          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day), of each Monday (per_week) or of the 1st of each month (per_month); null for fixed'
         hide_quota:
           type: boolean
           description: Do not show fillers how many places a choice has left
@@ -27504,8 +27568,9 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
-          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day) or of each Monday (per_week); null for fixed'
+          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day), of each Monday (per_week) or of the 1st of each month (per_month); null for fixed'
         hide_quota:
           type: boolean
           description: Do not show fillers how many places a choice has left
@@ -27624,8 +27689,9 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
-          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day) or of each Monday (per_week); null for fixed'
+          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day), of each Monday (per_week) or of the 1st of each month (per_month); null for fixed'
         hide_quota:
           type: boolean
           description: Do not show fillers how many places a choice has left
@@ -32584,7 +32650,7 @@ components:
           description: Heading shown above `content`; do not repeat it in `content`
         content:
           type: string
-          description: Markdown text. The title becomes a `### ` heading line above it, and that whole text takes at most 4096 bytes for WeCom and 20000 for DingTalk
+          description: Markdown text. The title becomes a `### ` heading line above it, and that whole text takes at most 4096 bytes for WeCom and 20000 for DingTalk. WeCom gets text instead when there is no title or Markdown and it fits 2048 bytes; bare URLs are then links that open in the default browser, while in WeCom Markdown only `[text](url)` is a link, opening inside WeCom
         mentioned_mobile_list:
           type: array
           maxItems: 50
@@ -35490,8 +35556,9 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
-          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day) or of each Monday (per_week); null for fixed'
+          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day), of each Monday (per_week) or of the 1st of each month (per_month); null for fixed'
         hide_quota:
           type: boolean
           description: Do not show fillers how many places a choice has left
@@ -35595,8 +35662,9 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
-          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day) or of each Monday (per_week); null for fixed'
+          description: 'When every choice gets its full quota back: never (fixed), at the start of each day (per_day), of each Monday (per_week) or of the 1st of each month (per_month); null for fixed'
         hide_quota:
           type: boolean
           description: Do not show fillers how many places a choice has left
@@ -35790,7 +35858,7 @@ components:
           - integer
           - 'null'
           minimum: 0
-          description: Decimal places shown, for a table column only; refused on a form field, which takes precision
+          description: Decimal places shown, for a table column only; refused on a form field, which takes precision. Left out or null, a new column gets 2
         display_as_percentage:
           type: boolean
           description: Show as a percentage; cannot be combined with thousands_separator
@@ -36206,10 +36274,10 @@ components:
           - datetime
           - boolean
           -
-          description: How the result is shown
+          description: 'How the result is shown. It follows the formula: a save sets it from the type of the formula''s result and replaces a value given here'
         result_display_as_date:
           type: boolean
-          description: Older spelling of result_display_type=datetime
+          description: 'Older spelling of result_display_type=datetime. It follows the formula: a save sets it from the type of the formula''s result and replaces a value given here'
         precision:
           type:
           - integer
@@ -36222,7 +36290,7 @@ components:
           - integer
           - 'null'
           minimum: 0
-          description: Decimal places shown, for a table column only; refused on a form field, which takes precision
+          description: Decimal places shown, for a table column only; refused on a form field, which takes precision. Left out or null, a new column gets 2
         display_as_percentage:
           type: boolean
           description: Show as a percentage; cannot be combined with thousands_separator
@@ -37178,6 +37246,7 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
         hide_quota:
           type: boolean
@@ -37313,6 +37382,7 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
         hide_quota:
           type: boolean
@@ -37428,6 +37498,7 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
         hide_quota:
           type: boolean
@@ -38506,6 +38577,7 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
         hide_quota:
           type: boolean
@@ -38619,6 +38691,7 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
         hide_quota:
           type: boolean
@@ -39339,6 +39412,7 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
         hide_quota:
           type: boolean
@@ -39449,6 +39523,7 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
         hide_quota:
           type: boolean
@@ -39877,6 +39952,7 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
         hide_quota:
           type: boolean
@@ -40026,6 +40102,7 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
         hide_quota:
           type: boolean
@@ -40150,6 +40227,7 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
         hide_quota:
           type: boolean
@@ -40274,6 +40352,7 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
         hide_quota:
           type: boolean
@@ -40397,6 +40476,7 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
         hide_quota:
           type: boolean
@@ -40521,6 +40601,7 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
         hide_quota:
           type: boolean
@@ -41204,6 +41285,7 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
         hide_quota:
           type: boolean
@@ -41309,6 +41391,7 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
         hide_quota:
           type: boolean
@@ -41874,6 +41957,7 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
         hide_quota:
           type: boolean
@@ -41965,6 +42049,7 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
         hide_quota:
           type: boolean
@@ -43510,10 +43595,10 @@ components:
           - datetime
           - boolean
           -
-          description: 'How the result is shown. It follows the formula: a save that changes the formula sets it from the type of the formula''s result, as the form editor does. Only FormulaField columns take it'
+          description: 'How the result is shown. It follows the formula: a save sets it from the type of the formula''s result and replaces a value given here. Only FormulaField columns take it'
         result_display_as_date:
           type: boolean
-          description: 'Older spelling of result_display_type=datetime. It follows the formula: a save that changes the formula sets it from the type of the formula''s result, as the form editor does. Only FormulaField columns take it'
+          description: 'Older spelling of result_display_type=datetime. It follows the formula: a save sets it from the type of the formula''s result and replaces a value given here. Only FormulaField columns take it'
         api_code_alias:
           type:
           - string
@@ -43589,6 +43674,7 @@ components:
           - fixed
           - per_day
           - per_week
+          - per_month
           -
         hide_quota:
           type: boolean
