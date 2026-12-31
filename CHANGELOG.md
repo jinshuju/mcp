@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.12.0](https://github.com/jinshuju/mcp/compare/v0.11.0...v0.12.0) (2026-12-31)
+
+
+### Features
+
+* add field placeholder; update tools get_form, create_form, edit_form and 13 more ([daab008](https://github.com/jinshuju/mcp/commit/daab0082add619d04cbaeca70f3b8f4898b0fbbb))
+
+
+### Fixes
+
+* update schemas Artifact, ArtifactListResponse ([9ec9f6b](https://github.com/jinshuju/mcp/commit/9ec9f6b9cde32e25ff684ffeb4c9ed424c9e4812))
+* update tools create_form, edit_form, create_table and 5 more ([2cd94d8](https://github.com/jinshuju/mcp/commit/2cd94d888c352674fe3a90dca9bb2d7884efd229))
+
 ## [0.11.0](https://github.com/jinshuju/mcp/compare/v0.10.0...v0.11.0) (2026-12-29)
 
 
